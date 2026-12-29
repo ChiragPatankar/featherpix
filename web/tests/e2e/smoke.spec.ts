@@ -39,7 +39,7 @@ test("compresses a JPEG to a smaller WebP and downloads it", async ({ page }) =>
   await expect(photo.locator(".file-detail")).toHaveText("640×480 · WEBP");
 
   const [download] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { timeout: 10_000 }),
     photo.getByRole("link", { name: /^Download/ }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("photo.featherpix.webp");
@@ -68,7 +68,7 @@ test("processes a mixed batch, reports removed metadata and zips the results", a
   await expect(row(page, "corrupt.png")).toContainText("couldn't be read");
 
   const [download] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { timeout: 10_000 }),
     page.getByRole("button", { name: /Download ZIP/ }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("featherpix-images.zip");

@@ -6,11 +6,11 @@ const fixture = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, i
 test("compresses images offline after the first visit", async ({ page, context }) => {
   await page.goto("/");
   // Wait until the service worker has installed (precached everything) and
-  // controls this page.
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
+  // controls this page. An explicit timeout gives a clear failure instead of
+  // hanging until the test timeout if installation ever stalls.
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
+    timeout: 15_000,
   });
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   await context.setOffline(true);
   await page.reload();
