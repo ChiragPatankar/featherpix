@@ -7,19 +7,32 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["dist/", "coverage/", "src/wasm/", "playwright-report/", "test-results/"] },
+  {
+    ignores: [
+      "dist/",
+      "dev-dist/",
+      "coverage/",
+      "src/wasm/",
+      "playwright-report/",
+      "test-results/",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
     languageOptions: {
       globals: { ...globals.browser },
       parserOptions: {
-        projectService: { allowDefaultProject: ["eslint.config.js"] },
+        projectService: { allowDefaultProject: ["eslint.config.js", "scripts/*.mjs"] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
   },
-  // Plain JS files (just this config) aren't type-checked.
-  { files: ["**/*.js"], extends: [tseslint.configs.disableTypeChecked] },
+  // Plain JS files (this config, build scripts) aren't type-checked.
+  {
+    files: ["**/*.js", "**/*.mjs"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { ...globals.node } },
+  },
   prettier, // must be last: turns off rules that conflict with Prettier
 );

@@ -4,3 +4,4 @@ src/wasm/
 playwright-report/
 test-results/
 package-lock.json
+dev-dist/
