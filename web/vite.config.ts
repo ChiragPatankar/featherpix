@@ -1,4 +1,5 @@
 import { VitePWA } from "vite-plugin-pwa";
+import { featherpixHeaders } from "./build/headers.ts";
 import { featherpixSeo } from "./build/seo.ts";
 import { defineConfig } from "vitest/config";
 
@@ -14,6 +15,8 @@ export default defineConfig({
   plugins: [
     // Landing pages (/png-to-webp …), meta tags, sitemap.xml and robots.txt.
     featherpixSeo(),
+    // Security + caching headers: dist/_headers for Cloudflare, and `vite preview`.
+    featherpixHeaders(),
     /**
      * Makes Featherpix an installable, offline-capable PWA.
      *
