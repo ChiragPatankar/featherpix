@@ -116,7 +116,7 @@ itself), [`wasm-pack`](https://github.com/wasm-bindgen/wasm-pack) 0.15, **clang*
 (oxipng bundles C code), and Node.js 22+.
 
 ```bash
-git clone https://github.com/OWNER/featherpix.git
+git clone https://github.com/ChiragPatankar/featherpix.git
 cd featherpix/web
 npm ci
 npm run build:wasm     # compile the Rust engine to WebAssembly (web/src/wasm/)

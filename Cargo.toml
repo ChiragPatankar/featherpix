@@ -8,7 +8,7 @@ members = ["core"]
 [workspace.package]
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/OWNER/featherpix"
+repository = "https://github.com/ChiragPatankar/featherpix"
 rust-version = "1.100"
 
 # Release profile tuned for small, fast WebAssembly.

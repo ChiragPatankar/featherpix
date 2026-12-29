@@ -67,10 +67,10 @@ Edit `web/site.config.ts`:
 
 ```ts
 url: "https://featherpix.pages.dev",        // or your custom domain (step 6)
-repoUrl: "https://github.com/<you>/featherpix",
+repoUrl: "https://github.com/ChiragPatankar/featherpix",
 ```
 
-Also replace `OWNER` in `README.md` (links and clone URL). Commit and push.
+Commit and push.
 The deploy job now publishes to `https://featherpix.pages.dev`. Check:
 
 - `https://featherpix.pages.dev/png-to-webp` (clean URLs work automatically)

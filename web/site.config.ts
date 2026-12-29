@@ -36,8 +36,7 @@ export const SITE: SiteConfig = {
   tagline: "Private image compression powered by Rust.",
   // TODO(deploy): set to your real domain, e.g. "https://featherpix.app".
   url: "https://featherpix.pages.dev",
-  // TODO(deploy): set to your repository.
-  repoUrl: "https://github.com/OWNER/featherpix",
+  repoUrl: "https://github.com/ChiragPatankar/featherpix",
   // To enable analytics, e.g.:
   // analytics: { provider: "plausible", domain: "featherpix.app" },
   analytics: null,
