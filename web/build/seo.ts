@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { SITE } from "../site.config";
+import { type AnalyticsConfig, SITE } from "../site.config";
 import { ALL_PAGES, HOME, LANDING_PAGES, type PageDefinition } from "./pages";
 
 const GENERATED_NOTE =
@@ -93,8 +93,7 @@ function headHtml(page: PageDefinition): string {
 }
 
 /** The analytics <script>, only when configured in site.config.ts. */
-function analyticsHtml(): string {
-  const a = SITE.analytics;
+export function analyticsHtml(a: AnalyticsConfig | null = SITE.analytics): string {
   if (!a) return "";
   if (a.provider === "plausible") {
     const src = a.scriptSrc ?? "https://plausible.io/js/script.js";

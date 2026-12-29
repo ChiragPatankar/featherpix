@@ -1,4 +1,5 @@
 import "./styles/main.css";
+import { track } from "./lib/analytics";
 import { type ItemStatus, describeSummary, summarize } from "./lib/batch";
 import { debounce } from "./lib/debounce";
 import { outputFilename } from "./lib/filename";
@@ -179,6 +180,7 @@ function process(item: Item): void {
     .then((result) => {
       item.status = "done";
       setOutput(item, result);
+      track("image_compressed", { format: settings.format, resized: settings.resizeEnabled });
     })
     .catch((error: unknown) => {
       if (isAbortError(error)) return; // superseded by a newer job or removed
@@ -236,6 +238,7 @@ async function downloadAll(): Promise<void> {
     link.href = url;
     link.download = "featherpix-images.zip";
     link.click();
+    track("zip_downloaded", { count: done.length });
     // Give the browser a moment to start the download before freeing the Blob.
     setTimeout(() => {
       URL.revokeObjectURL(url);
@@ -344,6 +347,7 @@ function wireRow(item: Item): void {
     const { result, outputUrl } = item;
     if (!result || !outputUrl) return;
     item.originalUrl ??= URL.createObjectURL(item.file);
+    track("compare_opened");
     openCompare({
       title: item.file.name,
       beforeUrl: item.originalUrl,
