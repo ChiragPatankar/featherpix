@@ -46,5 +46,5 @@ export const SITE: SiteConfig = {
   // To enable analytics, e.g.:
   // analytics: { provider: "plausible", domain: "featherpix.app" },
   analytics: null,
-  googleSiteVerification: null,
+  googleSiteVerification: "pvntRlgDT-gtfFgr9zgYMnOi5fzrirWzV1wrekVAaAM",
 };
