@@ -66,3 +66,38 @@ jobs:
           name: web-dist
           path: web/dist
           retention-days: 7
+
+  # Deploys the exact build that passed all checks above to Cloudflare Pages.
+  # Runs only for pushes to main. Until the secrets exist (see
+  # docs/DEPLOYMENT.md) the deploy step is skipped instead of failing.
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: [rust, web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Explain skipped deploy
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice::Cloudflare secrets not set; skipping deploy. See docs/DEPLOYMENT.md."
+      - uses: actions/download-artifact@v8
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        with:
+          name: web-dist
+          path: dist
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
+          command: pages deploy dist --project-name=featherpix --branch=main
