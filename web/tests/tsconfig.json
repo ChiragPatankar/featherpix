@@ -1,0 +1,10 @@
+{
+  // Tests run in Node, so they may use Node APIs (fs, path…). App code under
+  // src/ is type-checked by ../tsconfig.json *without* Node types, so it can't
+  // accidentally depend on them.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": [".", "../src"]
+}
