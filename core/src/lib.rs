@@ -4,13 +4,23 @@
 //!
 //! This crate is deliberately split in two layers:
 //!
-//! * **Pure Rust logic** (this module and its siblings). It knows nothing about
+//! * **Pure Rust logic** ([`decode`], [`options`], …). It knows nothing about
 //!   JavaScript, so it can be unit-tested natively with `cargo test`.
 //! * **A thin binding layer** in [`wasm`], the only place that uses
 //!   `#[wasm_bindgen]`. It converts between JS values and Rust types and then
 //!   calls into the pure layer.
 
+pub mod decode;
+pub mod error;
+pub mod options;
 pub mod wasm;
+
+#[cfg(test)]
+mod test_util;
+
+pub use decode::{Decoded, InputFormat, MAX_PIXELS, decode, detect_format};
+pub use error::Error;
+pub use options::{Options, OutputFormat};
 
 /// Returns the version of `featherpix-core`, taken from `Cargo.toml` at compile time.
 ///

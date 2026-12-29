@@ -27,3 +27,9 @@ missing_docs = "warn"       # every public item gets a doc comment
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# Optimize dependencies even in debug/test builds. Image codecs are ~20x slower
+# unoptimized, which would make `cargo test` painfully slow. Our own crate stays
+# at opt-level 0 so it still compiles quickly and debugs nicely.
+[profile.dev.package."*"]
+opt-level = 2
