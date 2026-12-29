@@ -1,16 +1,20 @@
 //! The top-level pipeline: decode → encode.
 
-use crate::{Decoded, Error, InputFormat, Options, OutputFormat, decode, encode};
+use crate::{Decoded, Error, InputFormat, Options, OutputFormat, decode, encode, resize};
 
 /// The result of a successful compression.
 #[derive(Debug)]
 pub struct Output {
     /// The encoded file bytes, ready to save.
     pub bytes: Vec<u8>,
-    /// Output width in pixels (after EXIF rotation).
+    /// Output width in pixels (after EXIF rotation and resizing).
     pub width: u32,
-    /// Output height in pixels (after EXIF rotation).
+    /// Output height in pixels (after EXIF rotation and resizing).
     pub height: u32,
+    /// Width of the decoded input (after EXIF rotation, before resizing).
+    pub original_width: u32,
+    /// Height of the decoded input (after EXIF rotation, before resizing).
+    pub original_height: u32,
     /// The detected input format.
     pub input_format: InputFormat,
     /// The output format.
@@ -20,7 +24,7 @@ pub struct Output {
 /// Compresses/converts an image file held in memory.
 ///
 /// This is the main entry point of the crate. It borrows the input bytes,
-/// decodes them, and moves the decoded pixels into the encoder. All metadata
+/// decodes them, optionally downsizes, and moves the pixels into the encoder. All metadata
 /// (EXIF, GPS location, camera model, …) is dropped, because only pixels
 /// survive the decode → encode round trip.
 ///
@@ -37,12 +41,16 @@ pub fn compress(input: &[u8], options: &Options) -> Result<Output, Error> {
         image,
         format: input_format,
     } = decode(input)?;
+    let (original_width, original_height) = (image.width(), image.height());
+    let image = resize::resize_to_fit(image, options.max_width(), options.max_height());
     let (width, height) = (image.width(), image.height());
     let bytes = encode(image, options)?; // `image` is moved here
     Ok(Output {
         bytes,
         width,
         height,
+        original_width,
+        original_height,
         input_format,
         format: options.format(),
     })
@@ -197,6 +205,18 @@ mod tests {
             let out = compress(&input, &Options::new(format, 75)).unwrap();
             assert_eq!((out.width, out.height), (4000, 3000));
             assert!(out.bytes.len() < input.len() * 2, "{format:?}");
+        }
+    }
+
+    #[test]
+    fn resizes_before_encoding() {
+        let input = encode_with_image_crate(&photo_like(400, 300), ImageFormat::Png);
+        for format in OutputFormat::ALL {
+            let options = Options::new(format, 75).with_max_size(Some(200), None);
+            let out = compress(&input, &options).unwrap();
+            assert_eq!((out.width, out.height), (200, 150), "{format:?}");
+            assert_eq!((out.original_width, out.original_height), (400, 300));
+            assert_eq!(decode_output(&out).dimensions(), (200, 150));
         }
     }
 

@@ -92,6 +92,8 @@ impl FromStr for OutputFormat {
 pub struct Options {
     format: OutputFormat,
     quality: u8,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
 }
 
 impl Options {
@@ -103,7 +105,21 @@ impl Options {
         Self {
             format,
             quality: quality.clamp(1, 100),
+            max_width: None,
+            max_height: None,
         }
+    }
+
+    /// Returns these options with a maximum output size (keeps aspect ratio,
+    /// never upscales). `None` or `0` means no limit on that side.
+    ///
+    /// This is the *builder* pattern: `self` is taken by value and returned,
+    /// so calls chain: `Options::new(f, 80).with_max_size(Some(1920), None)`.
+    #[must_use]
+    pub fn with_max_size(mut self, max_width: Option<u32>, max_height: Option<u32>) -> Self {
+        self.max_width = max_width.filter(|&w| w > 0);
+        self.max_height = max_height.filter(|&h| h > 0);
+        self
     }
 
     /// The output format.
@@ -114,6 +130,16 @@ impl Options {
     /// The quality, always in `1..=100`. Ignored for lossless formats.
     pub fn quality(&self) -> u8 {
         self.quality
+    }
+
+    /// The maximum output width, if any.
+    pub fn max_width(&self) -> Option<u32> {
+        self.max_width
+    }
+
+    /// The maximum output height, if any.
+    pub fn max_height(&self) -> Option<u32> {
+        self.max_height
     }
 }
 
@@ -148,6 +174,12 @@ mod tests {
         assert_eq!(Options::new(OutputFormat::Jpeg, 0).quality(), 1);
         assert_eq!(Options::new(OutputFormat::Jpeg, 255).quality(), 100);
         assert_eq!(Options::new(OutputFormat::Jpeg, 80).quality(), 80);
+    }
+
+    #[test]
+    fn zero_max_size_means_no_limit() {
+        let o = Options::new(OutputFormat::Png, 75).with_max_size(Some(0), Some(500));
+        assert_eq!((o.max_width(), o.max_height()), (None, Some(500)));
     }
 
     #[test]

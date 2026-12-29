@@ -97,7 +97,13 @@ async function handleCompress({ id, input, options }: CompressRequest): Promise<
 
 /** JPEG and PNG: decode and encode entirely in Rust. */
 function compressInRust(input: Uint8Array, options: CompressOptions): Encoded {
-  const result = compress(input, options.format, options.quality);
+  const result = compress(
+    input,
+    options.format,
+    options.quality,
+    options.maxWidth,
+    options.maxHeight,
+  );
   try {
     return {
       // takeBytes() returns a fresh Uint8Array that owns its whole buffer, so
@@ -108,6 +114,8 @@ function compressInRust(input: Uint8Array, options: CompressOptions): Encoded {
       inputFormat: result.inputFormat,
       width: result.width,
       height: result.height,
+      originalWidth: result.originalWidth,
+      originalHeight: result.originalHeight,
       encoder: result.encoder,
     };
   } finally {
@@ -125,19 +133,29 @@ function compressInRust(input: Uint8Array, options: CompressOptions): Encoded {
  * that can't encode WebP fall back to the Rust encoder on the same pixels.
  */
 async function compressToWebp(input: Uint8Array, options: CompressOptions): Promise<Encoded> {
-  const decoded = decodeToRgba(input);
+  const decoded = decodeToRgba(input, options.maxWidth, options.maxHeight);
   let pixels: Uint8Array;
   let width: number;
   let height: number;
+  let originalWidth: number;
+  let originalHeight: number;
   let inputFormat: string;
   try {
-    ({ width, height, inputFormat } = decoded);
+    ({ width, height, originalWidth, originalHeight, inputFormat } = decoded);
     pixels = decoded.takePixels();
   } finally {
     decoded.free();
   }
 
-  const common = { mimeType: "image/webp", extension: "webp", inputFormat, width, height };
+  const common = {
+    mimeType: "image/webp",
+    extension: "webp",
+    inputFormat,
+    width,
+    height,
+    originalWidth,
+    originalHeight,
+  };
   const native = await encodeWebpWithCanvas(pixels, width, height, options.quality);
   if (native) return { ...common, output: native, encoder: "libwebp (your browser)" };
 

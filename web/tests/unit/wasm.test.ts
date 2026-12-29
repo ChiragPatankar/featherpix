@@ -77,6 +77,16 @@ describe("featherpix-core (wasm)", () => {
     result.free();
   });
 
+  it("downsizes while keeping the aspect ratio", async () => {
+    const result = compress(await fixture("photo.jpg"), "jpeg", 75, 320, null);
+    expect([result.width, result.height]).toEqual([320, 240]);
+    expect([result.originalWidth, result.originalHeight]).toEqual([640, 480]);
+    result.free();
+    const decoded = decodeToRgba(await fixture("photo.jpg"), null, 120);
+    expect([decoded.width, decoded.height]).toEqual([160, 120]);
+    decoded.free();
+  });
+
   it("decodes to RGBA pixels for the browser encoder", async () => {
     const decoded = decodeToRgba(await fixture("transparent.png"));
     try {

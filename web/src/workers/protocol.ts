@@ -16,6 +16,10 @@ export interface CompressOptions {
   readonly format: OutputFormat;
   /** 1–100; ignored for PNG. */
   readonly quality: number;
+  /** Downscale to fit within this width (keeps aspect ratio); null = no limit. */
+  readonly maxWidth: number | null;
+  /** Downscale to fit within this height (keeps aspect ratio); null = no limit. */
+  readonly maxHeight: number | null;
 }
 
 /** Main thread → worker. */
@@ -40,6 +44,9 @@ export interface CompressSuccess {
   readonly inputFormat: string;
   readonly width: number;
   readonly height: number;
+  /** Input size before resizing (after EXIF rotation). */
+  readonly originalWidth: number;
+  readonly originalHeight: number;
   /** The library that produced the output, e.g. "oxipng (Rust)". */
   readonly encoder: string;
   /** Time spent decoding and encoding, in milliseconds. */

@@ -15,6 +15,7 @@ pub mod decode;
 pub mod encode;
 pub mod error;
 pub mod options;
+pub mod resize;
 pub mod wasm;
 
 #[cfg(test)]

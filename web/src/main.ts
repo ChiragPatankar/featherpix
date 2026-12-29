@@ -77,6 +77,8 @@ async function compressCurrent(): Promise<void> {
     const result = await compressor.compress(input, {
       format: settings.format,
       quality: settings.quality,
+      maxWidth: null,
+      maxHeight: null,
     });
     if (job !== latestJob) return;
     currentResult = result;

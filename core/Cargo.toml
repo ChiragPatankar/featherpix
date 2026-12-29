@@ -16,6 +16,9 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # Only the codecs we need: smaller WASM, faster builds. No rayon (threads).
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+# Resizing: ~5x faster than image::imageops in our WASM benchmark, and handles
+# alpha premultiplication for us. `only_u8x4` compiles just the RGBA8 path.
+fast_image_resize = { version = "=6.2.0", default-features = false, features = ["std", "only_u8x4"] }
 image-webp = "=0.2.5"       # lossy + lossless WebP encoder (pure Rust)
 jpeg-encoder = "=0.7.1"     # progressive JPEG with optimized Huffman tables
 # PNG optimizer. No CLI, no threads (rayon) and no zopfli (too slow for the

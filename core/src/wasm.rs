@@ -32,19 +32,30 @@ pub fn core_version() -> String {
 /// * `format`: `"jpeg"`, `"png"` or `"webp"`.
 /// * `quality`: 1–100. Taken as `u32` rather than `u8` because a JS number like
 ///   300 would silently *wrap* to 44 when converted to `u8`; we clamp instead.
+/// * `max_width` / `max_height`: optional size limits. `Option<u32>` becomes
+///   `number | null | undefined` in TypeScript; `null`, omitted or 0 = no limit.
 ///
 /// On failure this throws a JS `Error` whose message is the friendly text from
 /// [`crate::Error`]. The `?` operator does the conversion: wasm-bindgen
 /// implements `From<E: std::error::Error> for JsError`.
 #[wasm_bindgen]
-pub fn compress(input: &[u8], format: &str, quality: u32) -> Result<CompressResult, JsError> {
+pub fn compress(
+    input: &[u8],
+    format: &str,
+    quality: u32,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<CompressResult, JsError> {
     let format: OutputFormat = format.parse()?;
     let quality = quality.clamp(1, 100) as u8;
-    let output = crate::compress(input, &Options::new(format, quality))?;
+    let options = Options::new(format, quality).with_max_size(max_width, max_height);
+    let output = crate::compress(input, &options)?;
     Ok(CompressResult {
         bytes: output.bytes,
         width: output.width,
         height: output.height,
+        original_width: output.original_width,
+        original_height: output.original_height,
         mime_type: output.format.mime_type(),
         extension: output.format.extension(),
         input_format: output.input_format.name(),
@@ -63,6 +74,8 @@ pub struct CompressResult {
     bytes: Vec<u8>,
     width: u32,
     height: u32,
+    original_width: u32,
+    original_height: u32,
     mime_type: &'static str,
     extension: &'static str,
     input_format: &'static str,
@@ -81,6 +94,18 @@ impl CompressResult {
     #[wasm_bindgen(getter)]
     pub fn height(&self) -> u32 {
         self.height
+    }
+
+    /// Input width before resizing (after EXIF rotation).
+    #[wasm_bindgen(getter, js_name = originalWidth)]
+    pub fn original_width(&self) -> u32 {
+        self.original_width
+    }
+
+    /// Input height before resizing (after EXIF rotation).
+    #[wasm_bindgen(getter, js_name = originalHeight)]
+    pub fn original_height(&self) -> u32 {
+        self.original_height
     }
 
     /// MIME type of the output, e.g. `"image/webp"`.
@@ -119,17 +144,27 @@ impl CompressResult {
     }
 }
 
-/// Decodes an image to 8-bit RGBA pixels. Exposed to JS as `decodeToRgba(input)`.
+/// Decodes (and optionally downsizes) an image to 8-bit RGBA pixels.
+/// Exposed to JS as `decodeToRgba(input, maxWidth?, maxHeight?)`.
 ///
 /// The worker uses this when the *browser's* encoder will produce the output
 /// (WebP via `OffscreenCanvas`): Rust still does format detection, the
 /// decompression-bomb check and EXIF rotation, then JS gets plain pixels.
 #[wasm_bindgen(js_name = decodeToRgba)]
-pub fn decode_to_rgba(input: &[u8]) -> Result<DecodedImage, JsError> {
-    let (rgba, format) = crate::decode_rgba(input)?;
+pub fn decode_to_rgba(
+    input: &[u8],
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<DecodedImage, JsError> {
+    let max_width = max_width.filter(|&w| w > 0);
+    let max_height = max_height.filter(|&h| h > 0);
+    let (rgba, format, (original_width, original_height)) =
+        crate::decode_rgba(input, max_width, max_height)?;
     Ok(DecodedImage {
         width: rgba.width(),
         height: rgba.height(),
+        original_width,
+        original_height,
         input_format: format.name(),
         pixels: rgba.into_raw(),
     })
@@ -161,6 +196,8 @@ pub struct DecodedImage {
     pixels: Vec<u8>,
     width: u32,
     height: u32,
+    original_width: u32,
+    original_height: u32,
     input_format: &'static str,
 }
 
@@ -182,6 +219,18 @@ impl DecodedImage {
     #[wasm_bindgen(getter, js_name = inputFormat)]
     pub fn input_format(&self) -> String {
         self.input_format.to_owned()
+    }
+
+    /// Width before resizing.
+    #[wasm_bindgen(getter, js_name = originalWidth)]
+    pub fn original_width(&self) -> u32 {
+        self.original_width
+    }
+
+    /// Height before resizing.
+    #[wasm_bindgen(getter, js_name = originalHeight)]
+    pub fn original_height(&self) -> u32 {
+        self.original_height
     }
 
     /// Moves the RGBA pixels out to JS (`width × height × 4` bytes).

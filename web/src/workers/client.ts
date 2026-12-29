@@ -8,6 +8,8 @@ export interface CompressResult {
   readonly inputFormat: string;
   readonly width: number;
   readonly height: number;
+  readonly originalWidth: number;
+  readonly originalHeight: number;
   readonly encoder: string;
   readonly durationMs: number;
 }
@@ -102,6 +104,8 @@ export class Compressor {
           inputFormat: response.inputFormat,
           width: response.width,
           height: response.height,
+          originalWidth: response.originalWidth,
+          originalHeight: response.originalHeight,
           encoder: response.encoder,
           durationMs: response.durationMs,
         });
