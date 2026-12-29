@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsHtml, renderPage } from "../../build/seo";
+import { analyticsHtml, renderPage, verificationHtml } from "../../build/seo";
 import { HOME, LANDING_PAGES } from "../../build/pages";
 
 const TEMPLATE = `<!doctype html><html><head><!-- seo:head --><title>x</title><!-- /seo:head --></head>
@@ -18,6 +18,15 @@ describe("analyticsHtml", () => {
     expect(
       analyticsHtml({ provider: "umami", websiteId: 'a"b', scriptSrc: "https://u.example/s.js" }),
     ).toBe('<script defer data-website-id="a&#34;b" src="https://u.example/s.js"></script>');
+  });
+});
+
+describe("verificationHtml", () => {
+  it("is empty without a token and escapes the token", () => {
+    expect(verificationHtml(null)).toBe("");
+    expect(verificationHtml('abc"123')).toBe(
+      '<meta name="google-site-verification" content="abc&#34;123" />',
+    );
   });
 });
 

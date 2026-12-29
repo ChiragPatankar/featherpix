@@ -84,6 +84,7 @@ function headHtml(page: PageDefinition): string {
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${imageAlt}" />`,
+    verificationHtml(),
     ...structuredData(page).map(
       (data) => `<script type="application/ld+json">${jsonForScript(data)}</script>`,
     ),
@@ -91,6 +92,11 @@ function headHtml(page: PageDefinition): string {
   ]
     .filter(Boolean)
     .join("\n    ");
+}
+
+/** Google Search Console verification tag, only when configured. */
+export function verificationHtml(token: string | null = SITE.googleSiteVerification): string {
+  return token ? `<meta name="google-site-verification" content="${escapeHtml(token)}" />` : "";
 }
 
 /** The analytics <script>, only when configured in site.config.ts. */

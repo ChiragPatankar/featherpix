@@ -29,6 +29,12 @@ export interface SiteConfig {
   readonly url: string;
   readonly repoUrl: string;
   readonly analytics: AnalyticsConfig | null;
+  /**
+   * Google Search Console "HTML tag" verification token: the `content` value
+   * of the `<meta name="google-site-verification">` tag Google shows you.
+   * `null` = no tag. (Not a secret: it is public in the page's HTML.)
+   */
+  readonly googleSiteVerification: string | null;
 }
 
 export const SITE: SiteConfig = {
@@ -40,4 +46,5 @@ export const SITE: SiteConfig = {
   // To enable analytics, e.g.:
   // analytics: { provider: "plausible", domain: "featherpix.app" },
   analytics: null,
+  googleSiteVerification: null,
 };
