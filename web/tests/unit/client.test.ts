@@ -46,6 +46,7 @@ const success = (id: number): CompressSuccess => ({
   height: 20,
   originalWidth: 10,
   originalHeight: 20,
+  removedMetadata: { any: false, gps: false, camera: false, date: false },
   encoder: "oxipng (Rust)",
   durationMs: 5,
 });

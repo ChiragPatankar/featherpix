@@ -7,6 +7,8 @@
  * exactly which fields exist in each branch.
  */
 
+import type { MetadataReport } from "../lib/metadata";
+
 export const OUTPUT_FORMATS = ["jpeg", "png", "webp"] as const;
 
 /** `"jpeg" | "png" | "webp"`, derived from the array so the two never drift apart. */
@@ -47,6 +49,8 @@ export interface CompressSuccess {
   /** Input size before resizing (after EXIF rotation). */
   readonly originalWidth: number;
   readonly originalHeight: number;
+  /** Metadata found in the input; none of it is in the output. */
+  readonly removedMetadata: MetadataReport;
   /** The library that produced the output, e.g. "oxipng (Rust)". */
   readonly encoder: string;
   /** Time spent decoding and encoding, in milliseconds. */

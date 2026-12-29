@@ -6,6 +6,7 @@
  * on the main thread, the page would freeze for that long. A Web Worker is a
  * separate thread with its own event loop, so the UI stays responsive.
  */
+import { metadataFromBits } from "../lib/metadata";
 import init, { compress, decodeToRgba, encodeWebpRgba } from "../wasm/featherpix_core.js";
 import type {
   CompressOptions,
@@ -116,6 +117,7 @@ function compressInRust(input: Uint8Array, options: CompressOptions): Encoded {
       height: result.height,
       originalWidth: result.originalWidth,
       originalHeight: result.originalHeight,
+      removedMetadata: metadataFromBits(result.removedMetadata),
       encoder: result.encoder,
     };
   } finally {
@@ -140,8 +142,10 @@ async function compressToWebp(input: Uint8Array, options: CompressOptions): Prom
   let originalWidth: number;
   let originalHeight: number;
   let inputFormat: string;
+  let metadataBits: number;
   try {
     ({ width, height, originalWidth, originalHeight, inputFormat } = decoded);
+    metadataBits = decoded.removedMetadata;
     pixels = decoded.takePixels();
   } finally {
     decoded.free();
@@ -155,6 +159,7 @@ async function compressToWebp(input: Uint8Array, options: CompressOptions): Prom
     height,
     originalWidth,
     originalHeight,
+    removedMetadata: metadataFromBits(metadataBits),
   };
   const native = await encodeWebpWithCanvas(pixels, width, height, options.quality);
   if (native) return { ...common, output: native, encoder: "libwebp (your browser)" };

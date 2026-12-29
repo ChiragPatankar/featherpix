@@ -1,3 +1,4 @@
+import type { MetadataReport } from "../lib/metadata";
 import type { CompressOptions, WorkerRequest, WorkerResponse } from "./protocol";
 
 /** A finished compression, ready to show and download. */
@@ -10,6 +11,7 @@ export interface CompressResult {
   readonly height: number;
   readonly originalWidth: number;
   readonly originalHeight: number;
+  readonly removedMetadata: MetadataReport;
   readonly encoder: string;
   readonly durationMs: number;
 }
@@ -106,6 +108,7 @@ export class Compressor {
           height: response.height,
           originalWidth: response.originalWidth,
           originalHeight: response.originalHeight,
+          removedMetadata: response.removedMetadata,
           encoder: response.encoder,
           durationMs: response.durationMs,
         });

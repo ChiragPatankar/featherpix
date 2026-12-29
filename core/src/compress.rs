@@ -1,6 +1,8 @@
 //! The top-level pipeline: decode → encode.
 
-use crate::{Decoded, Error, InputFormat, Options, OutputFormat, decode, encode, resize};
+use crate::{
+    Decoded, Error, InputFormat, MetadataReport, Options, OutputFormat, decode, encode, resize,
+};
 
 /// The result of a successful compression.
 #[derive(Debug)]
@@ -19,6 +21,8 @@ pub struct Output {
     pub input_format: InputFormat,
     /// The output format.
     pub format: OutputFormat,
+    /// Metadata found in the input; none of it is in the output.
+    pub removed_metadata: MetadataReport,
 }
 
 /// Compresses/converts an image file held in memory.
@@ -40,6 +44,7 @@ pub fn compress(input: &[u8], options: &Options) -> Result<Output, Error> {
     let Decoded {
         image,
         format: input_format,
+        metadata,
     } = decode(input)?;
     let (original_width, original_height) = (image.width(), image.height());
     let image = resize::resize_to_fit(image, options.max_width(), options.max_height());
@@ -53,6 +58,7 @@ pub fn compress(input: &[u8], options: &Options) -> Result<Output, Error> {
         original_height,
         input_format,
         format: options.format(),
+        removed_metadata: metadata,
     })
 }
 

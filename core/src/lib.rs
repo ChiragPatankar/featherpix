@@ -14,6 +14,7 @@ pub mod compress;
 pub mod decode;
 pub mod encode;
 pub mod error;
+pub mod metadata;
 pub mod options;
 pub mod resize;
 pub mod wasm;
@@ -22,9 +23,12 @@ pub mod wasm;
 mod test_util;
 
 pub use compress::{Output, compress};
-pub use decode::{Decoded, InputFormat, MAX_PIXELS, decode, decode_rgba, detect_format};
+pub use decode::{
+    Decoded, DecodedRgba, InputFormat, MAX_PIXELS, decode, decode_rgba, detect_format,
+};
 pub use encode::{encode, encode_webp_rgba};
 pub use error::Error;
+pub use metadata::MetadataReport;
 pub use options::{Options, OutputFormat};
 
 /// Returns the version of `featherpix-core`, taken from `Cargo.toml` at compile time.

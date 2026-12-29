@@ -10,7 +10,7 @@ use wasm_bindgen::prelude::*;
 
 use image::RgbaImage;
 
-use crate::{Error, Options, OutputFormat};
+use crate::{Error, MetadataReport, Options, OutputFormat};
 
 /// Returns the core library version to JavaScript.
 ///
@@ -60,6 +60,7 @@ pub fn compress(
         extension: output.format.extension(),
         input_format: output.input_format.name(),
         encoder: output.format.rust_encoder(),
+        metadata: output.removed_metadata,
     })
 }
 
@@ -80,6 +81,7 @@ pub struct CompressResult {
     extension: &'static str,
     input_format: &'static str,
     encoder: &'static str,
+    metadata: MetadataReport,
 }
 
 #[wasm_bindgen]
@@ -132,6 +134,12 @@ impl CompressResult {
         self.encoder.to_owned()
     }
 
+    /// Which metadata was removed, as a bit set (see [`metadata_bits`]).
+    #[wasm_bindgen(getter, js_name = removedMetadata)]
+    pub fn removed_metadata(&self) -> u32 {
+        metadata_bits(self.metadata)
+    }
+
     /// Moves the encoded bytes out to JS as a `Uint8Array`.
     ///
     /// `std::mem::take` swaps an empty `Vec` into the struct and gives us the
@@ -158,15 +166,16 @@ pub fn decode_to_rgba(
 ) -> Result<DecodedImage, JsError> {
     let max_width = max_width.filter(|&w| w > 0);
     let max_height = max_height.filter(|&h| h > 0);
-    let (rgba, format, (original_width, original_height)) =
-        crate::decode_rgba(input, max_width, max_height)?;
+    let decoded = crate::decode_rgba(input, max_width, max_height)?;
+    let (original_width, original_height) = decoded.original_size;
     Ok(DecodedImage {
-        width: rgba.width(),
-        height: rgba.height(),
+        width: decoded.pixels.width(),
+        height: decoded.pixels.height(),
         original_width,
         original_height,
-        input_format: format.name(),
-        pixels: rgba.into_raw(),
+        input_format: decoded.format.name(),
+        metadata: decoded.metadata,
+        pixels: decoded.pixels.into_raw(),
     })
 }
 
@@ -199,6 +208,7 @@ pub struct DecodedImage {
     original_width: u32,
     original_height: u32,
     input_format: &'static str,
+    metadata: MetadataReport,
 }
 
 #[wasm_bindgen]
@@ -233,9 +243,26 @@ impl DecodedImage {
         self.original_height
     }
 
+    /// Which metadata the input contained, as a bit set (see [`metadata_bits`]).
+    #[wasm_bindgen(getter, js_name = removedMetadata)]
+    pub fn removed_metadata(&self) -> u32 {
+        metadata_bits(self.metadata)
+    }
+
     /// Moves the RGBA pixels out to JS (`width × height × 4` bytes).
     #[wasm_bindgen(js_name = takePixels)]
     pub fn take_pixels(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.pixels)
     }
+}
+
+/// Packs a [`MetadataReport`] into bits: 1 = any, 2 = GPS, 4 = camera, 8 = date.
+///
+/// One number crosses the JS boundary more cheaply than an object, and the TS
+/// side unpacks it in `web/src/lib/metadata.ts`.
+fn metadata_bits(report: MetadataReport) -> u32 {
+    u32::from(report.any)
+        | u32::from(report.gps) << 1
+        | u32::from(report.camera) << 2
+        | u32::from(report.date) << 3
 }

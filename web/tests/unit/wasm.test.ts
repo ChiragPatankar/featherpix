@@ -87,6 +87,20 @@ describe("featherpix-core (wasm)", () => {
     decoded.free();
   });
 
+  it("reports which metadata it removed", async () => {
+    const plain = compress(await fixture("photo.jpg"), "webp", 75);
+    expect(plain.removedMetadata).toBe(0);
+    plain.free();
+    const tagged = compress(await fixture("gps-photo.jpg"), "jpeg", 75);
+    expect(tagged.removedMetadata).toBe(1 | 2 | 4); // any + GPS + camera
+    const output = tagged.takeBytes();
+    tagged.free();
+    // And the output really is clean: re-compressing it finds nothing.
+    const again = compress(output, "jpeg", 75);
+    expect(again.removedMetadata).toBe(0);
+    again.free();
+  });
+
   it("decodes to RGBA pixels for the browser encoder", async () => {
     const decoded = decodeToRgba(await fixture("transparent.png"));
     try {

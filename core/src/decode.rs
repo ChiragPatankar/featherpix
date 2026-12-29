@@ -6,7 +6,7 @@ use image::{
     DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits, metadata::Orientation,
 };
 
-use crate::Error;
+use crate::{Error, MetadataReport};
 
 /// The largest image we accept, in pixels (50 megapixels, e.g. 8660×5773).
 ///
@@ -55,6 +55,8 @@ pub struct Decoded {
     pub image: DynamicImage,
     /// The detected input format.
     pub format: InputFormat,
+    /// Which privacy-sensitive metadata the file contained (all of it is dropped).
+    pub metadata: MetadataReport,
 }
 
 /// Detects the format from the file's first bytes ("magic numbers").
@@ -92,11 +94,33 @@ pub fn decode_rgba(
     input: &[u8],
     max_width: Option<u32>,
     max_height: Option<u32>,
-) -> Result<(image::RgbaImage, InputFormat, (u32, u32)), Error> {
-    let Decoded { image, format } = decode(input)?;
-    let original = (image.width(), image.height());
+) -> Result<DecodedRgba, Error> {
+    let Decoded {
+        image,
+        format,
+        metadata,
+    } = decode(input)?;
+    let original_size = (image.width(), image.height());
     let image = crate::resize::resize_to_fit(image, max_width, max_height);
-    Ok((image.into_rgba8(), format, original))
+    Ok(DecodedRgba {
+        pixels: image.into_rgba8(),
+        format,
+        original_size,
+        metadata,
+    })
+}
+
+/// The result of [`decode_rgba`].
+#[derive(Debug)]
+pub struct DecodedRgba {
+    /// 8-bit RGBA pixels, rotated and resized.
+    pub pixels: image::RgbaImage,
+    /// The detected input format.
+    pub format: InputFormat,
+    /// (width, height) before resizing.
+    pub original_size: (u32, u32),
+    /// Which metadata the file contained.
+    pub metadata: MetadataReport,
 }
 
 /// Like [`decode`] but with a custom pixel limit (used by tests).
@@ -132,9 +156,19 @@ pub(crate) fn decode_with_limit(input: &[u8], max_pixels: u64) -> Result<Decoded
     // error we fall back to "no rotation".
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
 
+    // Look at the metadata before it's discarded, to tell the user what was
+    // removed. Unreadable metadata is treated as absent.
+    let exif = decoder.exif_metadata().ok().flatten();
+    let xmp = decoder.xmp_metadata().ok().flatten();
+    let metadata = MetadataReport::from_blocks(exif.as_deref(), xmp.as_deref());
+
     let mut image = DynamicImage::from_decoder(decoder).map_err(corrupt)?;
     image.apply_orientation(orientation);
-    Ok(Decoded { image, format })
+    Ok(Decoded {
+        image,
+        format,
+        metadata,
+    })
 }
 
 fn map_decode_error(format: InputFormat, error: ImageError) -> Error {
@@ -239,10 +273,10 @@ mod tests {
     #[test]
     fn decode_rgba_returns_four_bytes_per_pixel() {
         let bytes = encode_with_image_crate(&gradient_rgba(5, 3), ImageFormat::Jpeg);
-        let (rgba, format, original) = decode_rgba(&bytes, None, None).unwrap();
-        assert_eq!(format, InputFormat::Jpeg);
-        assert_eq!(original, (5, 3));
-        assert_eq!(rgba.as_raw().len(), 5 * 3 * 4);
+        let decoded = decode_rgba(&bytes, None, None).unwrap();
+        assert_eq!(decoded.format, InputFormat::Jpeg);
+        assert_eq!(decoded.original_size, (5, 3));
+        assert_eq!(decoded.pixels.as_raw().len(), 5 * 3 * 4);
     }
 
     #[test]
@@ -252,5 +286,13 @@ mod tests {
         let bytes = jpeg_with_exif_orientation(4, 2, 6);
         let decoded = decode(&bytes).unwrap();
         assert_eq!((decoded.image.width(), decoded.image.height()), (2, 4));
+        // The EXIF block is noticed (it only holds orientation: no GPS etc.).
+        assert!(decoded.metadata.any && !decoded.metadata.gps);
+    }
+
+    #[test]
+    fn images_without_metadata_report_none() {
+        let bytes = encode_with_image_crate(&gradient_rgba(4, 4), ImageFormat::Png);
+        assert_eq!(decode(&bytes).unwrap().metadata, MetadataReport::default());
     }
 }

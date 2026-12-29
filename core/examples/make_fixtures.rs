@@ -32,6 +32,37 @@ fn transparent_circle(size: u32) -> DynamicImage {
     }))
 }
 
+/// Minimal big-endian EXIF block: camera make + a GPS directory with lat/long.
+/// The values are dummies; only the tags' presence matters for our tests.
+fn fake_gps_exif() -> Vec<u8> {
+    let mut t = b"Exif\0\0MM\0\x2a\0\0\0\x08".to_vec();
+    let entry = |t: &mut Vec<u8>, tag: u16, kind: u16, value: u32| {
+        t.extend_from_slice(&tag.to_be_bytes());
+        t.extend_from_slice(&kind.to_be_bytes());
+        t.extend_from_slice(&1u32.to_be_bytes());
+        t.extend_from_slice(&value.to_be_bytes());
+    };
+    t.extend_from_slice(&2u16.to_be_bytes()); // IFD0: 2 entries
+    entry(&mut t, 0x010F, 3, 0); // Make
+    entry(&mut t, 0x8825, 4, 8 + 2 + 2 * 12 + 4); // GPS IFD pointer
+    t.extend_from_slice(&0u32.to_be_bytes());
+    t.extend_from_slice(&2u16.to_be_bytes()); // GPS IFD: 2 entries
+    entry(&mut t, 0x0002, 3, 52); // GPSLatitude
+    entry(&mut t, 0x0004, 3, 13); // GPSLongitude
+    t.extend_from_slice(&0u32.to_be_bytes());
+    t
+}
+
+/// Inserts an APP1 segment right after the JPEG SOI marker.
+fn with_app1(jpeg: &[u8], payload: &[u8]) -> Vec<u8> {
+    let mut out = jpeg[..2].to_vec();
+    out.extend_from_slice(&[0xFF, 0xE1]);
+    out.extend_from_slice(&((payload.len() + 2) as u16).to_be_bytes());
+    out.extend_from_slice(payload);
+    out.extend_from_slice(&jpeg[2..]);
+    out
+}
+
 fn write(dir: &Path, name: &str, img: &DynamicImage, format: ImageFormat) -> Vec<u8> {
     let mut bytes = Vec::new();
     img.write_to(&mut Cursor::new(&mut bytes), format).unwrap();
@@ -43,7 +74,12 @@ fn write(dir: &Path, name: &str, img: &DynamicImage, format: ImageFormat) -> Vec
 fn main() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../web/tests/fixtures");
     fs::create_dir_all(&dir).unwrap();
-    write(&dir, "photo.jpg", &photo_like(640, 480), ImageFormat::Jpeg);
+    let jpeg = write(&dir, "photo.jpg", &photo_like(640, 480), ImageFormat::Jpeg);
+    fs::write(
+        dir.join("gps-photo.jpg"),
+        with_app1(&jpeg, &fake_gps_exif()),
+    )
+    .unwrap();
     write(&dir, "photo.webp", &photo_like(320, 240), ImageFormat::WebP);
     let png = write(
         &dir,
