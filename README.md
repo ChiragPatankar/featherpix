@@ -9,7 +9,7 @@
 Compress, resize and convert PNG, JPEG and WebP right in your browser.
 Your files never leave your device.
 
-[**Try it live →**](https://featherpix.pages.dev) &nbsp;·&nbsp; [Benchmarks](docs/BENCHMARKS.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md)
+[**Try it live →**](https://featherpix.officialchiragp1605.workers.dev) &nbsp;·&nbsp; [Benchmarks](docs/BENCHMARKS.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md)
 
 <!-- TODO: replace with a real recording (e.g. a 15 s screen capture as GIF/WebP, ~1 MB) -->
 <picture>
@@ -39,7 +39,7 @@ once it has loaded.
 - ⚡ **Fast:** Rust/WASM in a worker pool; the 11 KB page loads instantly and fetches the engine only when you need it.
 - 📴 **Works offline** as an installable PWA.
 - 🌗 **Light and dark mode,** responsive, keyboard and screen-reader friendly (axe-checked, WCAG 2.2 AA).
-- 🔎 **Dedicated tools:** [PNG→WebP](https://featherpix.pages.dev/png-to-webp), [JPG→WebP](https://featherpix.pages.dev/jpg-to-webp), [Compress JPG](https://featherpix.pages.dev/compress-jpg), [Compress PNG](https://featherpix.pages.dev/compress-png), [WebP→JPG](https://featherpix.pages.dev/webp-to-jpg), [PNG→JPG](https://featherpix.pages.dev/png-to-jpg).
+- 🔎 **Dedicated tools:** [PNG→WebP](https://featherpix.officialchiragp1605.workers.dev/png-to-webp), [JPG→WebP](https://featherpix.officialchiragp1605.workers.dev/jpg-to-webp), [Compress JPG](https://featherpix.officialchiragp1605.workers.dev/compress-jpg), [Compress PNG](https://featherpix.officialchiragp1605.workers.dev/compress-png), [WebP→JPG](https://featherpix.officialchiragp1605.workers.dev/webp-to-jpg), [PNG→JPG](https://featherpix.officialchiragp1605.workers.dev/png-to-jpg).
 
 ## Benchmarks
 
@@ -104,7 +104,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
 | Concurrency | Web Worker pool with typed messages, transferable buffers, `AbortSignal` |
 | Offline | `vite-plugin-pwa` (Workbox) |
 | Quality | `cargo test`/clippy/fmt, Vitest, Playwright (+ axe-core), ESLint, Prettier |
-| CI/CD | GitHub Actions → Cloudflare Pages |
+| CI/CD | GitHub Actions → Cloudflare Workers (static assets) |
 
 WASM size: **280 KB brotli** (894 KB raw), down from 329 KB / 1.44 MB for a default
 release build ([ADR 0003](docs/decisions/0003-wasm-size.md)).
@@ -136,7 +136,7 @@ Rust (from the repo root): `cargo test`, `cargo clippy --all-targets -- -D warni
 
 ## Deployment
 
-Pushes to `main` are tested and then deployed to Cloudflare Pages by GitHub
+Pushes to `main` are tested and then deployed to Cloudflare by GitHub
 Actions. One-time setup (accounts, API token, custom domain, optional
 privacy-friendly analytics) is walked through in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). All site-wide settings live in

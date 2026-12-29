@@ -8,7 +8,8 @@
  * Twitter tags, structured data, the intro, page-specific help text, the
  * footer's tool links and the preset output format.
  *
- * Cloudflare Pages serves `png-to-webp.html` at the clean URL `/png-to-webp`.
+ * Cloudflare serves `png-to-webp.html` at the clean URL `/png-to-webp`
+ * (`html_handling` in wrangler.jsonc).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";

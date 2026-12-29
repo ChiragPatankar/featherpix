@@ -1,0 +1,13 @@
+// Cloudflare Workers deployment: Featherpix is served as static assets.
+// CI (.github/workflows/ci.yml) builds and tests web/dist, then runs
+// `wrangler deploy` with this file. There is no server code.
+{
+  "name": "featherpix",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./web/dist",
+    // Serve png-to-webp.html at /png-to-webp (clean URLs).
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

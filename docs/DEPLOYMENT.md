@@ -1,53 +1,44 @@
 # Deploying Featherpix
 
-Featherpix is a static site: `web/dist/` contains everything. CI builds it,
-tests it, and deploys **that exact tested build** to Cloudflare Pages on every
-push to `main` (the `deploy` job in `.github/workflows/ci.yml`).
+Featherpix is a static site: `web/dist/` contains everything. CI builds it
+(this needs Rust, wasm-pack and clang), tests it, and deploys **that exact
+tested build** to a Cloudflare Worker that serves static assets, on every push
+to `main` (the `deploy` job in `.github/workflows/ci.yml`, configured by
+`wrangler.jsonc`).
 
-These are the one-time manual steps, in order. Steps 1–5 take about 15 minutes.
+Live: <https://featherpix.officialchiragp1605.workers.dev>
+
+> ⚠️ Don't let Cloudflare build the repository itself ("Workers Builds" / Git
+> integration). Its build image doesn't run our Rust → WebAssembly build, so it
+> publishes the raw source: an unstyled page that can't compress anything.
+> GitHub Actions does the build; Cloudflare only hosts the result.
+
+These are the one-time manual steps.
 
 ---
 
-## 1. Put the code on GitHub
+## 1. Put the code on GitHub ✅
 
-1. On GitHub, create an **empty** repository named `featherpix` (no README,
-   license or .gitignore: the project already has them).
-2. Optional: make yourself the author of every commit:
-   ```bash
-   git config user.name "Your Name"
-   git config user.email "you@example.com"
-   git rebase -r --root --exec "git commit --amend --no-edit --reset-author"
-   ```
-3. Push:
-   ```bash
-   git remote add origin https://github.com/<you>/featherpix.git
-   git push -u origin main
-   ```
-4. The **CI** workflow starts. Rust, Web and e2e jobs should be green; the
-   deploy job reports "Cloudflare secrets not set; skipping deploy" until step 4.
+Done: <https://github.com/ChiragPatankar/featherpix>.
 
-## 2. Create the Cloudflare Pages project
+## 2. Disconnect Cloudflare's Git build
 
-1. Sign up at <https://dash.cloudflare.com/sign-up> (free plan is enough).
-2. **Workers & Pages → Create → Pages → Upload assets** ("Direct Upload").
-   Name the project exactly **`featherpix`** (CI deploys to that name; change
-   `--project-name` in `ci.yml` if you pick another). You can upload any small
-   placeholder folder; CI replaces it.
+If the Worker was created with **Import a repository**:
 
-   Alternatively, from your computer:
-   ```bash
-   npx wrangler@4.177.0 login
-   npx wrangler@4.177.0 pages project create featherpix --production-branch main
-   ```
-3. Note your **Account ID**: shown in the dashboard's right sidebar (or in the
-   URL: `dash.cloudflare.com/<account-id>/...`).
+1. Cloudflare dashboard → **Workers & Pages** → **featherpix** → **Settings**.
+2. Under **Build** (Git repository), choose **Disconnect**.
+
+Otherwise every push triggers a Cloudflare build that overwrites the good
+deployment with the raw source.
 
 ## 3. Create an API token for CI
 
 1. **My Profile → API Tokens → Create Token → Create Custom Token.**
-2. Name: `featherpix-ci`. Permissions: **Account → Cloudflare Pages → Edit**.
+2. Name: `featherpix-ci`. Permissions: **Account → Workers Scripts → Edit**.
    Account resources: your account. Nothing else.
 3. Create, and copy the token (it's shown only once).
+4. Copy your **Account ID**: on the Workers & Pages overview page (right
+   sidebar), or in the dashboard URL `dash.cloudflare.com/<account-id>/…`.
 
 ## 4. Add the secrets to GitHub
 
@@ -56,40 +47,25 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | Name | Value |
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | the token from step 3 |
-| `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 2 |
+| `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 3 |
 
-Or with the GitHub CLI: `gh secret set CLOUDFLARE_API_TOKEN` and
-`gh secret set CLOUDFLARE_ACCOUNT_ID`.
+Then deploy: **Actions → CI → Run workflow**, or push any commit. When the
+`Deploy to Cloudflare` job is green, check:
 
-## 5. Point the site config at your URLs and deploy
+- <https://featherpix.officialchiragp1605.workers.dev> loads styled and compresses images
+- `/png-to-webp` (clean URLs come from `html_handling` in `wrangler.jsonc`)
+- `/sitemap.xml` and `/robots.txt`
+- Response headers include `Content-Security-Policy` (DevTools → Network → the document)
 
-Edit `web/site.config.ts`:
+## 5. Custom domain (optional)
 
-```ts
-url: "https://featherpix.pages.dev",        // or your custom domain (step 6)
-repoUrl: "https://github.com/ChiragPatankar/featherpix",
-```
-
-Commit and push.
-The deploy job now publishes to `https://featherpix.pages.dev`. Check:
-
-- `https://featherpix.pages.dev/png-to-webp` (clean URLs work automatically)
-- `https://featherpix.pages.dev/sitemap.xml` and `/robots.txt`
-- Response headers include `Content-Security-Policy` (DevTools → Network).
-
-## 6. Custom domain (optional)
-
-1. Buy a domain (e.g. a `.app` or `.dev` name; availability varies). Cloudflare
-   Registrar sells at cost, and keeping DNS on Cloudflare makes this automatic.
-2. Pages project → **Custom domains → Set up a custom domain** → enter it.
-   - Domain on Cloudflare DNS: records are created for you.
-   - Elsewhere: add a `CNAME` from your domain (or `www`) to
-     `featherpix.pages.dev` as instructed.
-3. HTTPS certificates are issued automatically (usually minutes).
-4. Update `url` in `web/site.config.ts` to the new domain and push, so
+1. Buy a domain (Cloudflare Registrar sells at cost; availability varies).
+2. Worker → **Settings → Domains & Routes → Add → Custom domain**. If the
+   domain uses Cloudflare DNS, records and HTTPS are set up automatically.
+3. Update `url` in `web/site.config.ts` to the new domain and push, so
    canonical URLs, the sitemap and social cards use it.
 
-## 7. Analytics (optional, privacy-friendly)
+## 6. Analytics (optional, privacy-friendly)
 
 No analytics run by default. To count visits and compressed images without
 cookies or personal data, choose one:
@@ -108,17 +84,23 @@ automatically. Custom events: `image_compressed` (props: `format`, `resized`),
 `zip_downloaded` (`count`), `compare_opened`. In Plausible, add them under
 **Site settings → Goals → Custom event** to see counts.
 
-## 8. After launch: visibility checklist
+## 7. After launch: visibility checklist
 
 - **Google Search Console** → add the property → submit `/sitemap.xml`.
 - **Bing Webmaster Tools** → import from Search Console.
-- Test social cards: paste a URL into the LinkedIn Post Inspector or any
-  Open Graph preview tool.
+- Test social cards with the LinkedIn Post Inspector or an Open Graph preview tool.
 - Run Lighthouse (Chrome DevTools) and <https://securityheaders.com>.
-- Record a short demo (screen capture → GIF/WebP) and replace the screenshot
-  in `README.md`.
+- Record a short demo (screen capture → GIF/WebP) and replace the screenshot in `README.md`.
+
+## Deploying by hand
+
+From the repo root, after building (`cd web && npm ci && npm run build:wasm && npm run build`):
+
+```bash
+npx wrangler@4.177.0 login
+npx wrangler@4.177.0 deploy
+```
 
 ## Rolling back
 
-Cloudflare Pages keeps every deployment: **Pages project → Deployments →
-… → Rollback to this deployment**.
+Worker → **Deployments** → pick an earlier version → **Rollback**.

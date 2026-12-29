@@ -34,8 +34,8 @@ export interface SiteConfig {
 export const SITE: SiteConfig = {
   name: "Featherpix",
   tagline: "Private image compression powered by Rust.",
-  // TODO(deploy): set to your real domain, e.g. "https://featherpix.app".
-  url: "https://featherpix.pages.dev",
+  // Change to your custom domain if you add one (docs/DEPLOYMENT.md, step 5).
+  url: "https://featherpix.officialchiragp1605.workers.dev",
   repoUrl: "https://github.com/ChiragPatankar/featherpix",
   // To enable analytics, e.g.:
   // analytics: { provider: "plausible", domain: "featherpix.app" },

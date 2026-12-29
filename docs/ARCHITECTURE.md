@@ -20,7 +20,7 @@ flowchart TB
     end
     SW["Service worker (Workbox precache)"]
   end
-  CDN["Cloudflare Pages<br/>static files + _headers (CSP)"]
+  CDN["Cloudflare Workers static assets<br/>files + _headers (CSP)"]
 
   UI -->|File| Pool
   Pool -->|"postMessage(ArrayBuffer, transfer)"| Worker
@@ -206,7 +206,7 @@ sequenceDiagram
   inherit the page's service worker, so compression works offline.
 - **CI/CD:** GitHub Actions runs Rust (fmt, clippy, tests, wasm32 build) and
   web (WASM build, Prettier, ESLint, tsc, Vitest, build, Playwright) jobs,
-  then deploys the tested artifact to Cloudflare Pages on `main`.
+  then deploys the tested artifact to Cloudflare (`wrangler deploy`) on `main`.
 
 ## 6. Testing strategy
 

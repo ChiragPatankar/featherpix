@@ -1,6 +1,6 @@
 /**
  * HTTP security and caching headers, defined once and used twice:
- * written to `dist/_headers` for Cloudflare Pages, and applied to
+ * written to `dist/_headers` for Cloudflare, and applied to
  * `vite preview` so the end-to-end tests run under the real policy.
  */
 import type { Plugin } from "vite";
@@ -52,7 +52,7 @@ export function securityHeaders(): Record<string, string> {
   };
 }
 
-/** Cloudflare Pages `_headers` file. */
+/** Cloudflare `_headers` file (supported by Workers static assets). */
 export function headersFile(): string {
   const lines = (headers: Record<string, string>) =>
     Object.entries(headers)
