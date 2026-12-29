@@ -1,0 +1,21 @@
+# Cargo workspace. Today it has one member (`core`), but a workspace lets us add
+# more crates later (e.g. a CLI or a benchmark harness) that share one lockfile
+# and one `target/` directory.
+[workspace]
+resolver = "3"
+members = ["core"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/OWNER/featherpix"
+rust-version = "1.100"
+
+# Release profile tuned for small, fast WebAssembly.
+# These are the "before" settings; Phase 3 measures and tunes them.
+[profile.release]
+opt-level = "s"     # optimize for size (WASM is downloaded by every visitor)
+lto = true          # whole-program optimization across all crates
+codegen-units = 1   # slower compile, better optimization
+panic = "abort"     # no unwinding machinery in the binary
+strip = true

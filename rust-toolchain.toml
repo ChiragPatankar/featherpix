@@ -1,0 +1,6 @@
+# Pins the exact Rust toolchain so every machine (and CI) builds identically.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
