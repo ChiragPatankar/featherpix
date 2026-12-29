@@ -6,3 +6,5 @@ test-results/
 package-lock.json
 dev-dist/
 bench-images/
+/*.html
+!/index.html

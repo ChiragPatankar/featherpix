@@ -1,4 +1,5 @@
 import { VitePWA } from "vite-plugin-pwa";
+import { featherpixSeo } from "./build/seo";
 import { defineConfig } from "vitest/config";
 
 // Vite serves and bundles the frontend; Vitest reads the `test` block below.
@@ -11,6 +12,8 @@ export default defineConfig({
     format: "es",
   },
   plugins: [
+    // Landing pages (/png-to-webp …), meta tags, sitemap.xml and robots.txt.
+    featherpixSeo(),
     /**
      * Makes Featherpix an installable, offline-capable PWA.
      *
@@ -46,6 +49,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{html,js,css,svg,png,wasm,webmanifest}"],
+        // Landing pages are emitted as e.g. png-to-webp.html but served at
+        // /png-to-webp. Workbox's precache route has `cleanURLs` on by
+        // default, so /png-to-webp is answered from png-to-webp.html offline.
         // The engine is ~900 KB uncompressed; Workbox skips files over 2 MB by default.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "/index.html",

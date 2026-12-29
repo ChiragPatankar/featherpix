@@ -19,3 +19,7 @@ web/src/wasm/
 *.log
 web/dev-dist/
 web/bench-images/
+
+# Landing pages generated from web/index.html by web/build/seo.ts
+web/*.html
+!web/index.html

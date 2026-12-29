@@ -3,20 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Compress, resize and convert PNG, JPEG and WebP images privately in your browser. Powered by Rust and WebAssembly. Your files never leave your device."
-    />
     <meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e161c" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Featherpix — Private Image Compressor</title>
+    <!-- seo:head -->
+    <title>Featherpix</title>
+    <!-- /seo:head -->
   </head>
   <body>
     <!-- Icons: feather, lock, download, x and image adapted from Feather Icons (MIT). -->
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <svg class="icon-sprite" aria-hidden="true">
       <symbol id="icon-feather" viewBox="0 0 24 24">
         <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
         <line x1="16" y1="8" x2="2" y2="22" />
@@ -42,6 +40,11 @@
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <line x1="12" y1="3" x2="12" y2="21" />
       </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+        />
+      </symbol>
       <symbol id="icon-image" viewBox="0 0 24 24">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
         <circle cx="8.5" cy="8.5" r="1.5" />
@@ -62,13 +65,11 @@
       </header>
 
       <main>
+        <!-- seo:intro -->
         <section class="intro">
           <h1>Lighter images, kept private.</h1>
-          <p>
-            Compress, resize and convert PNG, JPEG and WebP right in your browser. A Rust engine
-            compiled to WebAssembly does the work on your own device: no uploads, no sign-up.
-          </p>
         </section>
+        <!-- /seo:intro -->
 
         <section class="tool" aria-label="Image compressor">
           <label class="dropzone" id="dropzone" for="file-input">
@@ -188,12 +189,50 @@
             <ul class="file-list" id="file-list"></ul>
           </section>
         </section>
+
+        <!-- seo:content -->
+
+        <section class="how" aria-labelledby="how-heading">
+          <h2 id="how-heading">How Featherpix works</h2>
+          <ol class="how-steps">
+            <li>
+              <h3>Your browser opens the file</h3>
+              <p>
+                Images are read locally, straight from your disk. Nothing is sent to a server,
+                because there is no server doing the work.
+              </p>
+            </li>
+            <li>
+              <h3>Rust does the heavy lifting</h3>
+              <p>
+                An engine written in Rust and compiled to WebAssembly runs in background threads. It
+                checks each file, fixes photo rotation, removes hidden metadata, resizes and
+                encodes. JPEG and PNG are encoded in Rust; WebP uses your browser's built-in libwebp
+                encoder.
+              </p>
+            </li>
+            <li>
+              <h3>You keep the result</h3>
+              <p>
+                Compressed files are created in memory and saved directly to your device. After your
+                first visit, Featherpix even works offline.
+              </p>
+            </li>
+          </ol>
+          <p class="how-cta">
+            <a class="button button-ghost" href="__REPO_URL__">
+              <svg class="icon" aria-hidden="true"><use href="#icon-star" /></svg>
+              Star Featherpix on GitHub
+            </a>
+          </p>
+        </section>
       </main>
 
       <footer class="site-footer">
+        <!-- seo:tools -->
         <p>
           Featherpix · Built with Rust &amp; WebAssembly · Open source (MIT) ·
-          <a href="https://github.com/OWNER/featherpix">Source on GitHub</a>
+          <a href="__REPO_URL__">Source on GitHub</a>
         </p>
       </footer>
     </div>

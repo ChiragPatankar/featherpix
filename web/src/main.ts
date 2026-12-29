@@ -19,6 +19,7 @@ import { $ } from "./ui/dom";
 import { type FileRow, createFileRow } from "./ui/fileRow";
 import type { CompressResult } from "./workers/client";
 import { CompressorPool, isAbortError } from "./workers/pool";
+import { OUTPUT_FORMATS } from "./workers/protocol";
 
 // ------------------------------------------------------------------ elements
 
@@ -70,7 +71,17 @@ interface Item {
 const pool = new CompressorPool();
 const items: Item[] = [];
 let nextId = 1;
-let settings: Settings = loadSettings();
+let settings: Settings = withPagePreset(loadSettings());
+
+/**
+ * Landing pages (e.g. /png-to-webp) preselect an output format through
+ * `<body data-preset-format="webp">`. It applies to this visit only; it's
+ * saved like any other setting once the user changes something.
+ */
+function withPagePreset(saved: Settings): Settings {
+  const preset = OUTPUT_FORMATS.find((f) => f === document.body.dataset.presetFormat);
+  return preset ? { ...saved, format: preset } : saved;
+}
 
 // ------------------------------------------------------------------ settings
 
