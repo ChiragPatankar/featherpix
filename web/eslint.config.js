@@ -15,6 +15,7 @@ export default defineConfig(
       "src/wasm/",
       "playwright-report/",
       "test-results/",
+      "bench-images/",
     ],
   },
   js.configs.recommended,

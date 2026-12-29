@@ -2,7 +2,8 @@
 
 > Featherpix — private image compression powered by Rust.
 
-Status: **awaiting approval**. No code has been written yet.
+Status: approved and implemented. This is the original Phase 0 plan, kept as a
+historical record; later measurements changed some choices (see `docs/decisions/`).
 
 ---
 

@@ -18,3 +18,4 @@ web/src/wasm/
 !.vscode/extensions.json
 *.log
 web/dev-dist/
+web/bench-images/
