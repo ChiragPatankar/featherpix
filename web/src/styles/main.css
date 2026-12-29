@@ -19,13 +19,17 @@
   --warning-soft: #fbf1dc;
   --danger: #b3261e;
   --danger-soft: #fbe9e7;
+  --danger-border: rgb(179 38 30 / 30%);
+  --on-accent: #ffffff;
+  --checker-a: #e9eef2;
+  --checker-b: #ffffff;
 
   --radius: 16px;
   --radius-sm: 10px;
   --shadow: 0 1px 2px rgb(27 42 53 / 4%), 0 8px 24px rgb(27 42 53 / 6%);
   --focus: 0 0 0 3px rgb(47 111 143 / 35%);
 
-  color-scheme: light;
+  color-scheme: light dark;
   font-family:
     system-ui,
     -apple-system,
@@ -37,6 +41,34 @@
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dark theme: same structure, re-tuned colors. Every text/background pair
+   keeps at least 4.5:1 contrast (checked with axe-core in the e2e tests). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e161c;
+    --surface: #151f27;
+    --surface-soft: #1c2832;
+    --ink: #e4ecf1;
+    --muted: #9fb1bd;
+    --border: #2b3a45;
+    --accent: #7cbad8;
+    --accent-strong: #9acbe3;
+    --accent-soft: #17303c;
+    --success: #74d4a6;
+    --success-soft: #12291f;
+    --warning: #f1c46b;
+    --warning-soft: #30260f;
+    --danger: #ff9e94;
+    --danger-soft: #331816;
+    --danger-border: rgb(255 158 148 / 30%);
+    --on-accent: #0b1a22;
+    --checker-a: #1f2b34;
+    --checker-b: #151f27;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+    --focus: 0 0 0 3px rgb(124 186 216 / 45%);
+  }
 }
 
 *,
@@ -158,6 +190,9 @@ a {
 
 .tool {
   display: grid;
+  /* minmax(0, 1fr) lets the column shrink below its content's width; with a
+     plain 1fr, long text would push the column wider than the card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: 1.25rem;
   background: var(--surface);
@@ -375,7 +410,7 @@ a {
 }
 
 .button-primary {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
 }
 
@@ -539,7 +574,7 @@ a {
 }
 
 .file-row[data-status="error"] {
-  border-color: rgb(179 38 30 / 30%);
+  border-color: var(--danger-border);
   background: var(--danger-soft);
 }
 
@@ -599,9 +634,10 @@ a {
   white-space: normal;
 }
 
-.file-privacy {
+.file-info .file-privacy {
   font-size: 0.8rem;
   color: var(--success);
+  white-space: normal;
 }
 
 .file-sizes {
@@ -697,7 +733,8 @@ a {
   max-height: 75vh;
   margin: 0 auto;
   overflow: hidden;
-  background: repeating-conic-gradient(#e9eef2 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+  background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 0 0 / 20px
+    20px;
   border-radius: var(--radius-sm);
   user-select: none;
 }
@@ -794,22 +831,59 @@ a {
 /* ---------- Small screens (full responsive pass in Phase 3) ---------- */
 
 @media (width < 560px) {
-  .settings {
-    grid-template-columns: 1fr;
+  .page {
+    padding-inline: 0.75rem;
   }
 
+  .site-header {
+    margin-bottom: 2rem;
+  }
+
+  .tool {
+    padding: 0.9rem;
+  }
+
+  .dropzone {
+    padding: 2rem 1rem;
+  }
+
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .batch-actions {
+    width: 100%;
+  }
+
+  .batch-actions .button {
+    flex: 1;
+  }
+
+  /* Rows: thumbnail | details, with sizes and actions stacked under the
+     details so the file name and notes get the full width. */
   .file-row {
-    grid-template-columns: 44px 1fr auto;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
   }
 
   .file-sizes {
     grid-column: 2;
-    justify-items: start;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 0.6rem;
   }
 
   .file-actions {
-    grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin-left: -0.5rem;
+  }
+}
+
+/* Bigger hit areas for fingers (WCAG 2.5.5 recommends 44×44 CSS px). */
+@media (pointer: coarse) {
+  .icon-button {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }
 

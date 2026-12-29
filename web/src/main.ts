@@ -309,7 +309,7 @@ function renderBatch(): void {
   ui.bar.value = summary.done + summary.failed;
   ui.downloadAll.disabled = summary.done === 0;
   ui.downloadAllLabel.textContent =
-    summary.done > 1 ? `Download all ${String(summary.done)} (.zip)` : "Download all (.zip)";
+    summary.done > 1 ? `Download ZIP (${String(summary.done)})` : "Download ZIP";
 }
 
 function renameDownloads(): void {

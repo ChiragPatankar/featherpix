@@ -7,7 +7,9 @@
       name="description"
       content="Compress, resize and convert PNG, JPEG and WebP images privately in your browser. Powered by Rust and WebAssembly. Your files never leave your device."
     />
-    <meta name="theme-color" content="#f5f8fa" />
+    <meta name="theme-color" content="#f5f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e161c" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Featherpix — Private Image Compressor</title>
   </head>
@@ -177,7 +179,7 @@
               <div class="batch-actions">
                 <button type="button" class="button button-primary" id="download-all" disabled>
                   <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
-                  <span id="download-all-label">Download all (.zip)</span>
+                  <span id="download-all-label">Download ZIP</span>
                 </button>
                 <button type="button" class="button button-ghost" id="clear-all">Clear all</button>
               </div>
@@ -214,7 +216,9 @@
           <button type="button" class="icon-button compare-button" disabled>
             <svg class="icon" aria-hidden="true"><use href="#icon-compare" /></svg>
           </button>
-          <a class="icon-button download-button" aria-disabled="true">
+          <!-- role="link": an <a> without href has no role, so the disabled state
+               (aria-disabled) and label would not be announced otherwise. -->
+          <a class="icon-button download-button" role="link" aria-disabled="true">
             <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
           </a>
           <button type="button" class="icon-button remove-button">

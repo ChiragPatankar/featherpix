@@ -69,7 +69,7 @@ test("processes a mixed batch, reports removed metadata and zips the results", a
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: /Download all/ }).click(),
+    page.getByRole("button", { name: /Download ZIP/ }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("featherpix-images.zip");
   const entries = unzipSync(new Uint8Array(await readFile(await download.path())));
