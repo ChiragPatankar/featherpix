@@ -19,3 +19,11 @@ lto = true          # whole-program optimization across all crates
 codegen-units = 1   # slower compile, better optimization
 panic = "abort"     # no unwinding machinery in the binary
 strip = true
+
+# Lints shared by every crate in the workspace.
+[workspace.lints.rust]
+unsafe_code = "forbid"      # all our code is safe Rust; dependencies may differ
+missing_docs = "warn"       # every public item gets a doc comment
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

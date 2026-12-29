@@ -1,0 +1,20 @@
+[package]
+name = "featherpix-core"
+version = "0.1.0"
+description = "Image compression core for Featherpix, compiled to WebAssembly."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+# cdylib = a dynamic library with a C-like ABI; for wasm32 this produces the .wasm file.
+# rlib   = a normal Rust library, so `cargo test` and future Rust crates can use it.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.131"
+
+[lints]
+workspace = true
