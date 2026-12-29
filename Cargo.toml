@@ -18,7 +18,7 @@ opt-level = "s"     # optimize for size (WASM is downloaded by every visitor)
 lto = true          # whole-program optimization across all crates
 codegen-units = 1   # slower compile, better optimization
 panic = "abort"     # no unwinding machinery in the binary
-strip = true
+strip = "debuginfo" # keep the target_features section wasm-bindgen reads; wasm-opt strips the rest
 
 # Lints shared by every crate in the workspace.
 [workspace.lints.rust]
