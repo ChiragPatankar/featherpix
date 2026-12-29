@@ -158,6 +158,7 @@ pub(crate) fn decode_with_limit(input: &[u8], max_pixels: u64) -> Result<Decoded
 
     // Look at the metadata before it's discarded, to tell the user what was
     // removed. Unreadable metadata is treated as absent.
+    // TODO(you): optional "keep metadata" output. See docs/EXERCISES.md #2.
     let exif = decoder.exif_metadata().ok().flatten();
     let xmp = decoder.xmp_metadata().ok().flatten();
     let metadata = MetadataReport::from_blocks(exif.as_deref(), xmp.as_deref());

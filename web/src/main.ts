@@ -363,6 +363,8 @@ function wireRow(item: Item): void {
 
 // -------------------------------------------------------------------- events
 
+// TODO(you): paste images from the clipboard (Ctrl/Cmd+V). See docs/EXERCISES.md #1.
+
 ui.fileInput.addEventListener("change", () => {
   if (ui.fileInput.files) addFiles(ui.fileInput.files);
   ui.fileInput.value = ""; // allow choosing the same files again
