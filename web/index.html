@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Compress and convert PNG, JPEG and WebP images privately in your browser. Powered by Rust and WebAssembly. Your files never leave your device."
+      content="Compress, resize and convert PNG, JPEG and WebP images privately in your browser. Powered by Rust and WebAssembly. Your files never leave your device."
     />
     <meta name="theme-color" content="#f5f8fa" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Featherpix — Private Image Compressor</title>
   </head>
   <body>
-    <!-- Reusable icons. Feather glyph and lock adapted from Feather Icons (MIT). -->
+    <!-- Icons: feather, lock, download, x and image adapted from Feather Icons (MIT). -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <symbol id="icon-feather" viewBox="0 0 24 24">
         <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
@@ -23,10 +23,26 @@
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </symbol>
       <symbol id="icon-download" viewBox="0 0 24 24">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
         <polyline points="7 10 12 15 17 10" />
         <line x1="12" y1="15" x2="12" y2="3" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </symbol>
+      <symbol id="icon-compare" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <line x1="12" y1="3" x2="12" y2="21" />
+      </symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <polyline points="21 15 16 10 5 21" />
       </symbol>
     </svg>
 
@@ -46,8 +62,8 @@
         <section class="intro">
           <h1>Lighter images, kept private.</h1>
           <p>
-            Compress and convert PNG, JPEG and WebP right in your browser. A Rust engine compiled to
-            WebAssembly does the work on your own device: no uploads, no sign-up.
+            Compress, resize and convert PNG, JPEG and WebP right in your browser. A Rust engine
+            compiled to WebAssembly does the work on your own device: no uploads, no sign-up.
           </p>
         </section>
 
@@ -58,11 +74,12 @@
               id="file-input"
               class="visually-hidden"
               accept="image/png,image/jpeg,image/webp"
+              multiple
             />
             <svg class="icon dropzone-icon" aria-hidden="true"><use href="#icon-feather" /></svg>
-            <span class="dropzone-title">Drop an image here</span>
+            <span class="dropzone-title">Drop images here</span>
             <span class="dropzone-hint">or <span class="link-like">browse your files</span></span>
-            <span class="dropzone-formats">PNG · JPEG · WebP</span>
+            <span class="dropzone-formats">PNG · JPEG · WebP · as many as you like</span>
           </label>
 
           <form class="settings" id="settings" aria-label="Compression settings">
@@ -78,7 +95,7 @@
             </fieldset>
 
             <div class="quality" id="quality-field">
-              <div class="quality-label">
+              <div class="field-label">
                 <label for="quality">Quality</label>
                 <output id="quality-value" for="quality">75</output>
               </div>
@@ -94,48 +111,78 @@
               <p class="field-hint" id="quality-hint">Lower quality means a smaller file.</p>
             </div>
 
-            <label class="checkbox">
+            <fieldset class="resize" id="resize-field">
+              <legend class="visually-hidden">Resize</legend>
+              <label class="checkbox">
+                <input type="checkbox" id="resize-enabled" name="resizeEnabled" />
+                <span>Resize to fit within</span>
+              </label>
+              <div class="resize-inputs">
+                <label>
+                  <span class="visually-hidden">Maximum width in pixels</span>
+                  <input
+                    type="number"
+                    id="max-width"
+                    name="maxWidth"
+                    min="1"
+                    max="50000"
+                    inputmode="numeric"
+                    placeholder="Any"
+                  />
+                </label>
+                <span aria-hidden="true">×</span>
+                <label>
+                  <span class="visually-hidden">Maximum height in pixels</span>
+                  <input
+                    type="number"
+                    id="max-height"
+                    name="maxHeight"
+                    min="1"
+                    max="50000"
+                    inputmode="numeric"
+                    placeholder="Any"
+                  />
+                </label>
+                <span class="field-hint">px · keeps proportions, never enlarges</span>
+              </div>
+            </fieldset>
+
+            <label class="checkbox suffix">
               <input type="checkbox" id="suffix" name="suffix" checked />
               <span>Add “.featherpix” to downloaded file names</span>
             </label>
+
+            <details class="privacy-note">
+              <summary>
+                <svg class="icon" aria-hidden="true"><use href="#icon-shield" /></svg>
+                Hidden metadata is always removed
+              </summary>
+              <p>
+                Photos from phones and cameras often carry hidden details: the exact GPS location
+                where they were taken, the device model and the date and time. Share one online and
+                anyone can read them. Featherpix keeps only the pixels, so none of that travels with
+                your compressed images. When a file had such data, we'll tell you what was removed.
+              </p>
+            </details>
           </form>
 
           <p class="message" id="message" role="alert" hidden></p>
 
-          <section class="result" id="result" aria-labelledby="result-name" hidden>
-            <div class="result-head">
-              <p class="result-name" id="result-name"></p>
-              <span class="savings" id="result-savings"></span>
+          <section class="batch" id="batch" aria-label="Your images" hidden>
+            <div class="batch-toolbar">
+              <div class="batch-progress">
+                <p class="batch-summary" id="batch-summary" role="status"></p>
+                <progress id="batch-bar" max="1" value="0" aria-label="Overall progress"></progress>
+              </div>
+              <div class="batch-actions">
+                <button type="button" class="button button-primary" id="download-all" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                  <span id="download-all-label">Download all (.zip)</span>
+                </button>
+                <button type="button" class="button button-ghost" id="clear-all">Clear all</button>
+              </div>
             </div>
-            <dl class="stats">
-              <div>
-                <dt>Original</dt>
-                <dd id="stat-original">—</dd>
-              </div>
-              <div>
-                <dt>Compressed</dt>
-                <dd id="stat-output">—</dd>
-              </div>
-              <div>
-                <dt>Dimensions</dt>
-                <dd id="stat-dimensions">—</dd>
-              </div>
-              <div>
-                <dt>Time</dt>
-                <dd id="stat-time">—</dd>
-              </div>
-            </dl>
-            <p class="engine" id="result-engine"></p>
-            <p class="result-note" id="result-note" role="status" hidden></p>
-            <div class="result-actions">
-              <a class="button button-primary" id="download" aria-disabled="true">
-                <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
-                <span id="download-label">Download</span>
-              </a>
-              <button type="button" class="button button-ghost" id="another">
-                Choose another image
-              </button>
-            </div>
+            <ul class="file-list" id="file-list"></ul>
           </section>
         </section>
       </main>
@@ -147,6 +194,61 @@
         </p>
       </footer>
     </div>
+
+    <template id="file-row-template">
+      <li class="file-row" data-status="queued">
+        <div class="thumb">
+          <img alt="" hidden />
+          <svg class="icon" aria-hidden="true"><use href="#icon-image" /></svg>
+        </div>
+        <div class="file-info">
+          <p class="file-name"></p>
+          <p class="file-detail"></p>
+          <p class="file-privacy" hidden></p>
+        </div>
+        <div class="file-sizes">
+          <span class="file-size-line"></span>
+          <span class="savings" hidden></span>
+        </div>
+        <div class="file-actions">
+          <button type="button" class="icon-button compare-button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#icon-compare" /></svg>
+          </button>
+          <a class="icon-button download-button" aria-disabled="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+          </a>
+          <button type="button" class="icon-button remove-button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-x" /></svg>
+          </button>
+        </div>
+      </li>
+    </template>
+
+    <dialog class="compare" id="compare" aria-labelledby="compare-title">
+      <div class="compare-header">
+        <h2 id="compare-title">Compare</h2>
+        <button type="button" class="icon-button" id="compare-close" aria-label="Close comparison">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x" /></svg>
+        </button>
+      </div>
+      <div class="compare-stage" id="compare-stage">
+        <img id="compare-before" alt="Original image" />
+        <img id="compare-after" alt="Compressed image" />
+        <div class="compare-divider" aria-hidden="true"></div>
+        <span class="compare-label compare-label-before" id="compare-label-before"></span>
+        <span class="compare-label compare-label-after" id="compare-label-after"></span>
+        <input
+          type="range"
+          id="compare-slider"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Divider position: original on the left, compressed on the right"
+        />
+      </div>
+      <p class="compare-footer" id="compare-footer"></p>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

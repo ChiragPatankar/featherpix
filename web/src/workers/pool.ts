@@ -30,10 +30,19 @@ export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+/** Optional per-job controls. */
+export interface JobControls {
+  /** Cancels the job (see the class docs). */
+  readonly signal?: AbortSignal;
+  /** Called when a worker picks the job up, e.g. to show "Compressing…". */
+  readonly onStart?: () => void;
+}
+
 interface QueuedJob {
   readonly load: () => Promise<ArrayBuffer>;
   readonly options: CompressOptions;
   readonly signal: AbortSignal | undefined;
+  readonly onStart: (() => void) | undefined;
   resolve(result: CompressResult): void;
   reject(error: unknown): void;
 }
@@ -76,11 +85,11 @@ export class CompressorPool {
   compress(
     load: () => Promise<ArrayBuffer>,
     options: CompressOptions,
-    signal?: AbortSignal,
+    { signal, onStart }: JobControls = {},
   ): Promise<CompressResult> {
     if (signal?.aborted) return Promise.reject(abortError());
     return new Promise<CompressResult>((resolve, reject) => {
-      const job: QueuedJob = { load, options, signal, resolve, reject };
+      const job: QueuedJob = { load, options, signal, onStart, resolve, reject };
       this.#queue.push(job);
       signal?.addEventListener(
         "abort",
@@ -119,6 +128,7 @@ export class CompressorPool {
 
   async #run(slot: Slot, job: QueuedJob): Promise<void> {
     try {
+      job.onStart?.();
       const input = await job.load();
       if (job.signal?.aborted) throw abortError();
       const result = await slot.compressor.compress(input, job.options);

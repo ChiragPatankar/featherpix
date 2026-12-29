@@ -66,7 +66,7 @@ describe("CompressorPool", () => {
     const load = vi.fn(() => Promise.resolve(new ArrayBuffer(1)));
     const first = pool.compress(load, OPTIONS);
     const controller = new AbortController();
-    const second = pool.compress(load, OPTIONS, controller.signal);
+    const second = pool.compress(load, OPTIONS, { signal: controller.signal });
     await flush();
     controller.abort();
     await expect(second).rejects.toSatisfy(isAbortError);
@@ -78,11 +78,9 @@ describe("CompressorPool", () => {
   it("discards the result of a job cancelled while running", async () => {
     const { pool, finishFirst } = setup(1);
     const controller = new AbortController();
-    const job = pool.compress(
-      () => Promise.resolve(new ArrayBuffer(1)),
-      OPTIONS,
-      controller.signal,
-    );
+    const job = pool.compress(() => Promise.resolve(new ArrayBuffer(1)), OPTIONS, {
+      signal: controller.signal,
+    });
     await flush();
     controller.abort();
     finishFirst();
@@ -91,11 +89,9 @@ describe("CompressorPool", () => {
 
   it("rejects immediately if already cancelled", async () => {
     const { pool } = setup(1);
-    const job = pool.compress(
-      () => Promise.resolve(new ArrayBuffer(1)),
-      OPTIONS,
-      AbortSignal.abort(),
-    );
+    const job = pool.compress(() => Promise.resolve(new ArrayBuffer(1)), OPTIONS, {
+      signal: AbortSignal.abort(),
+    });
     await expect(job).rejects.toSatisfy(isAbortError);
   });
 
@@ -109,6 +105,19 @@ describe("CompressorPool", () => {
     await flush();
     finishFirst();
     await expect(good).resolves.toBe(result);
+  });
+
+  it("calls onStart when a worker picks the job up", async () => {
+    const { pool } = setup(1);
+    const started: string[] = [];
+    void pool.compress(() => Promise.resolve(new ArrayBuffer(1)), OPTIONS, {
+      onStart: () => started.push("a"),
+    });
+    void pool.compress(() => Promise.resolve(new ArrayBuffer(1)), OPTIONS, {
+      onStart: () => started.push("b"),
+    });
+    await flush();
+    expect(started).toEqual(["a"]); // "b" is still waiting for the only worker
   });
 
   it("reports read errors for that job only", async () => {
