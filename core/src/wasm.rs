@@ -8,7 +8,9 @@
 
 use wasm_bindgen::prelude::*;
 
-use crate::{Options, OutputFormat};
+use image::RgbaImage;
+
+use crate::{Error, Options, OutputFormat};
 
 /// Returns the core library version to JavaScript.
 ///
@@ -46,6 +48,7 @@ pub fn compress(input: &[u8], format: &str, quality: u32) -> Result<CompressResu
         mime_type: output.format.mime_type(),
         extension: output.format.extension(),
         input_format: output.input_format.name(),
+        encoder: output.format.rust_encoder(),
     })
 }
 
@@ -63,6 +66,7 @@ pub struct CompressResult {
     mime_type: &'static str,
     extension: &'static str,
     input_format: &'static str,
+    encoder: &'static str,
 }
 
 #[wasm_bindgen]
@@ -97,6 +101,12 @@ impl CompressResult {
         self.input_format.to_owned()
     }
 
+    /// The library that produced the output, e.g. `"oxipng (Rust)"`.
+    #[wasm_bindgen(getter)]
+    pub fn encoder(&self) -> String {
+        self.encoder.to_owned()
+    }
+
     /// Moves the encoded bytes out to JS as a `Uint8Array`.
     ///
     /// `std::mem::take` swaps an empty `Vec` into the struct and gives us the
@@ -106,5 +116,77 @@ impl CompressResult {
     #[wasm_bindgen(js_name = takeBytes)]
     pub fn take_bytes(&mut self) -> Vec<u8> {
         std::mem::take(&mut self.bytes)
+    }
+}
+
+/// Decodes an image to 8-bit RGBA pixels. Exposed to JS as `decodeToRgba(input)`.
+///
+/// The worker uses this when the *browser's* encoder will produce the output
+/// (WebP via `OffscreenCanvas`): Rust still does format detection, the
+/// decompression-bomb check and EXIF rotation, then JS gets plain pixels.
+#[wasm_bindgen(js_name = decodeToRgba)]
+pub fn decode_to_rgba(input: &[u8]) -> Result<DecodedImage, JsError> {
+    let (rgba, format) = crate::decode_rgba(input)?;
+    Ok(DecodedImage {
+        width: rgba.width(),
+        height: rgba.height(),
+        input_format: format.name(),
+        pixels: rgba.into_raw(),
+    })
+}
+
+/// Encodes RGBA pixels as lossy WebP in Rust. Exposed as `encodeWebpRgba(...)`.
+///
+/// The fallback for browsers whose canvas can't encode WebP. Note `pixels` is
+/// an owned `Vec<u8>`, not `&[u8]`: wasm-bindgen copies the JS array into WASM
+/// memory and hands Rust *ownership* of that copy, so we can wrap it in an
+/// `RgbaImage` without a second copy.
+#[wasm_bindgen(js_name = encodeWebpRgba)]
+pub fn encode_webp_rgba(
+    pixels: Vec<u8>,
+    width: u32,
+    height: u32,
+    quality: u32,
+) -> Result<Vec<u8>, JsError> {
+    let rgba = RgbaImage::from_raw(width, height, pixels).ok_or_else(|| Error::Encode {
+        format: OutputFormat::WebP,
+        detail: "pixel buffer length doesn't match width × height × 4".into(),
+    })?;
+    Ok(crate::encode_webp_rgba(rgba, quality.clamp(1, 100) as u8)?)
+}
+
+/// Decoded pixels, as seen from JavaScript. Call `.free()` when done.
+#[wasm_bindgen]
+pub struct DecodedImage {
+    pixels: Vec<u8>,
+    width: u32,
+    height: u32,
+    input_format: &'static str,
+}
+
+#[wasm_bindgen]
+impl DecodedImage {
+    /// Width in pixels (after EXIF rotation).
+    #[wasm_bindgen(getter)]
+    pub fn width(&self) -> u32 {
+        self.width
+    }
+
+    /// Height in pixels (after EXIF rotation).
+    #[wasm_bindgen(getter)]
+    pub fn height(&self) -> u32 {
+        self.height
+    }
+
+    /// Detected input format, e.g. `"JPEG"`.
+    #[wasm_bindgen(getter, js_name = inputFormat)]
+    pub fn input_format(&self) -> String {
+        self.input_format.to_owned()
+    }
+
+    /// Moves the RGBA pixels out to JS (`width × height × 4` bytes).
+    #[wasm_bindgen(js_name = takePixels)]
+    pub fn take_pixels(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.pixels)
     }
 }

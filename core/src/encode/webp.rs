@@ -1,6 +1,6 @@
 //! Lossy WebP output via the pure-Rust `image-webp` crate.
 
-use image::DynamicImage;
+use image::{DynamicImage, RgbaImage};
 use image_webp::{ColorType, EncoderParams, WebPEncoder};
 
 use super::{check_dimensions, encode_error};
@@ -36,4 +36,40 @@ pub(super) fn encode(image: DynamicImage, quality: u8) -> Result<Vec<u8>, Error>
     };
     result.map_err(|e| encode_error(OutputFormat::WebP, e))?;
     Ok(out)
+}
+
+/// Encodes raw RGBA pixels (e.g. from a browser `ImageData`) as lossy WebP.
+///
+/// If every pixel is fully opaque, the alpha channel is dropped first so the
+/// file doesn't carry a useless transparency layer.
+pub fn encode_rgba(rgba: RgbaImage, quality: u8) -> Result<Vec<u8>, Error> {
+    let opaque = rgba.pixels().all(|p| p.0[3] == u8::MAX);
+    let image = if opaque {
+        DynamicImage::ImageRgb8(DynamicImage::ImageRgba8(rgba).into_rgb8())
+    } else {
+        DynamicImage::ImageRgba8(rgba)
+    };
+    encode(image, quality)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn has_alpha_chunk(webp: &[u8]) -> bool {
+        // Lossy WebP with transparency stores it in an "ALPH" chunk.
+        webp.windows(4).any(|w| w == b"ALPH")
+    }
+
+    #[test]
+    fn drops_alpha_for_opaque_pixels() {
+        let rgba = RgbaImage::from_pixel(8, 8, image::Rgba([10, 20, 30, 255]));
+        assert!(!has_alpha_chunk(&encode_rgba(rgba, 75).unwrap()));
+    }
+
+    #[test]
+    fn keeps_alpha_when_needed() {
+        let rgba = RgbaImage::from_pixel(8, 8, image::Rgba([10, 20, 30, 128]));
+        assert!(has_alpha_chunk(&encode_rgba(rgba, 75).unwrap()));
+    }
 }

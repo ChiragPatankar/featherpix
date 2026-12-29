@@ -45,8 +45,17 @@ fn main() {
     fs::create_dir_all(&dir).unwrap();
     write(&dir, "photo.jpg", &photo_like(640, 480), ImageFormat::Jpeg);
     write(&dir, "photo.webp", &photo_like(320, 240), ImageFormat::WebP);
-    let png = write(&dir, "transparent.png", &transparent_circle(200), ImageFormat::Png);
+    let png = write(
+        &dir,
+        "transparent.png",
+        &transparent_circle(200),
+        ImageFormat::Png,
+    );
     fs::write(dir.join("corrupt.png"), &png[..png.len() / 3]).unwrap();
-    fs::write(dir.join("not-an-image.txt"), b"Featherpix only accepts images.\n").unwrap();
+    fs::write(
+        dir.join("not-an-image.txt"),
+        b"Featherpix only accepts images.\n",
+    )
+    .unwrap();
     println!("wrote fixtures to {}", dir.display());
 }

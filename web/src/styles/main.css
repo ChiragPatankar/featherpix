@@ -417,6 +417,12 @@ a {
   opacity: 0.4;
 }
 
+.engine {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .result-note {
   margin: 0.9rem 0 0;
   padding: 0.6rem 0.8rem;

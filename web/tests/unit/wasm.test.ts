@@ -5,7 +5,12 @@
  */
 import { readFile } from "node:fs/promises";
 import { beforeAll, describe, expect, it } from "vitest";
-import init, { compress, coreVersion } from "../../src/wasm/featherpix_core.js";
+import init, {
+  compress,
+  coreVersion,
+  decodeToRgba,
+  encodeWebpRgba,
+} from "../../src/wasm/featherpix_core.js";
 
 const fixture = async (name: string) =>
   new Uint8Array(await readFile(new URL(`../fixtures/${name}`, import.meta.url)));
@@ -70,5 +75,24 @@ describe("featherpix-core (wasm)", () => {
     const result = compress(await fixture("transparent.png"), "png", 75);
     expect(result.width).toBe(200);
     result.free();
+  });
+
+  it("decodes to RGBA pixels for the browser encoder", async () => {
+    const decoded = decodeToRgba(await fixture("transparent.png"));
+    try {
+      expect([decoded.width, decoded.height, decoded.inputFormat]).toEqual([200, 200, "PNG"]);
+      const pixels = decoded.takePixels();
+      expect(pixels).toHaveLength(200 * 200 * 4);
+      expect(pixels[3]).toBe(0); // corner of the soft circle is transparent
+    } finally {
+      decoded.free();
+    }
+  });
+
+  it("encodes RGBA pixels as WebP in Rust (fallback path)", () => {
+    const pixels = new Uint8Array(16 * 16 * 4).fill(200);
+    const webp = encodeWebpRgba(pixels, 16, 16, 75);
+    expect(new TextDecoder().decode(webp.subarray(8, 12))).toBe("WEBP");
+    expect(() => encodeWebpRgba(pixels, 17, 16, 75)).toThrow(/WebP file/);
   });
 });

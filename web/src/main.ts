@@ -31,6 +31,7 @@ const ui = {
   statOutput: $("#stat-output", HTMLElement),
   statDimensions: $("#stat-dimensions", HTMLElement),
   statTime: $("#stat-time", HTMLElement),
+  engine: $("#result-engine", HTMLParagraphElement),
   note: $("#result-note", HTMLParagraphElement),
   download: $("#download", HTMLAnchorElement),
   downloadLabel: $("#download-label", HTMLSpanElement),
@@ -124,6 +125,7 @@ function showResult(file: File, result: CompressResult, settings: Settings): voi
   ui.statOutput.textContent = formatBytes(result.blob.size);
   ui.statDimensions.textContent = `${String(result.width)} × ${String(result.height)}`;
   ui.statTime.textContent = `${String(Math.round(result.durationMs))} ms`;
+  ui.engine.textContent = `Decoded by Featherpix's Rust engine · encoded with ${result.encoder}`;
 
   setNote(
     savings.kind === "larger"

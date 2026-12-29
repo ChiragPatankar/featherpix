@@ -50,6 +50,15 @@ impl OutputFormat {
         }
     }
 
+    /// The Rust library that encodes this format (shown in the UI for transparency).
+    pub const fn rust_encoder(self) -> &'static str {
+        match self {
+            OutputFormat::Jpeg => "jpeg-encoder (Rust)",
+            OutputFormat::Png => "oxipng (Rust)",
+            OutputFormat::WebP => "image-webp (Rust)",
+        }
+    }
+
     /// Whether the `quality` option has any effect for this format.
     pub const fn is_lossy(self) -> bool {
         !matches!(self, OutputFormat::Png)

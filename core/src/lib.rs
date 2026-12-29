@@ -21,8 +21,8 @@ pub mod wasm;
 mod test_util;
 
 pub use compress::{Output, compress};
-pub use decode::{Decoded, InputFormat, MAX_PIXELS, decode, detect_format};
-pub use encode::encode;
+pub use decode::{Decoded, InputFormat, MAX_PIXELS, decode, decode_rgba, detect_format};
+pub use encode::{encode, encode_webp_rgba};
 pub use error::Error;
 pub use options::{Options, OutputFormat};
 

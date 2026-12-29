@@ -83,6 +83,15 @@ pub fn decode(input: &[u8]) -> Result<Decoded, Error> {
     decode_with_limit(input, MAX_PIXELS)
 }
 
+/// Decodes to 8-bit RGBA, the pixel layout browsers use for `ImageData`.
+///
+/// Used when the browser's own encoder produces the output (see the web
+/// worker): Rust still handles format detection, size limits and orientation.
+pub fn decode_rgba(input: &[u8]) -> Result<(image::RgbaImage, InputFormat), Error> {
+    let Decoded { image, format } = decode(input)?;
+    Ok((image.into_rgba8(), format))
+}
+
 /// Like [`decode`] but with a custom pixel limit (used by tests).
 pub(crate) fn decode_with_limit(input: &[u8], max_pixels: u64) -> Result<Decoded, Error> {
     let format = detect_format(input)?;
@@ -218,6 +227,14 @@ mod tests {
             }
         );
         assert!(decode_with_limit(&bytes, 400).is_ok());
+    }
+
+    #[test]
+    fn decode_rgba_returns_four_bytes_per_pixel() {
+        let bytes = encode_with_image_crate(&gradient_rgba(5, 3), ImageFormat::Jpeg);
+        let (rgba, format) = decode_rgba(&bytes).unwrap();
+        assert_eq!(format, InputFormat::Jpeg);
+        assert_eq!(rgba.as_raw().len(), 5 * 3 * 4);
     }
 
     #[test]

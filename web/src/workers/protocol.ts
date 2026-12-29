@@ -40,7 +40,9 @@ export interface CompressSuccess {
   readonly inputFormat: string;
   readonly width: number;
   readonly height: number;
-  /** Time spent inside the WASM engine, in milliseconds. */
+  /** The library that produced the output, e.g. "oxipng (Rust)". */
+  readonly encoder: string;
+  /** Time spent decoding and encoding, in milliseconds. */
   readonly durationMs: number;
 }
 

@@ -42,6 +42,7 @@ const success = (id: number): CompressSuccess => ({
   inputFormat: "PNG",
   width: 10,
   height: 20,
+  encoder: "oxipng (Rust)",
   durationMs: 5,
 });
 

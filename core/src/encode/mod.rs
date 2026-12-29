@@ -9,7 +9,7 @@ use image::DynamicImage;
 use crate::{Error, Options, OutputFormat};
 
 pub use jpeg::MAX_DIMENSION as JPEG_MAX_DIMENSION;
-pub use webp::MAX_DIMENSION as WEBP_MAX_DIMENSION;
+pub use webp::{MAX_DIMENSION as WEBP_MAX_DIMENSION, encode_rgba as encode_webp_rgba};
 
 /// Encodes `image` according to `options`.
 ///
