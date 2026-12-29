@@ -8,3 +8,6 @@ dev-dist/
 bench-images/
 /*.html
 !/index.html
+
+# Google Search Console verification files must stay byte-for-byte as issued.
+public/google*.html
