@@ -33,7 +33,7 @@ jobs:
         run: cargo build -p featherpix-core --release --target wasm32-unknown-unknown
 
   web:
-    name: Web (wasm build, lint, test, build)
+    name: Web (wasm build, lint, test, build, e2e)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,6 +57,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end smoke tests
+        run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         with:
           name: web-dist

@@ -2,7 +2,7 @@
   "name": "featherpix-web",
   "private": true,
   "version": "0.1.0",
-  "description": "Featherpix — private image compression powered by Rust.",
+  "description": "Featherpix \u2014 private image compression powered by Rust.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -18,10 +18,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
