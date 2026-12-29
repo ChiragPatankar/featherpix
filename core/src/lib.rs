@@ -4,13 +4,15 @@
 //!
 //! This crate is deliberately split in two layers:
 //!
-//! * **Pure Rust logic** ([`decode`], [`options`], …). It knows nothing about
+//! * **Pure Rust logic** ([`compress()`], [`decode()`], [`encode()`], …). It knows nothing about
 //!   JavaScript, so it can be unit-tested natively with `cargo test`.
 //! * **A thin binding layer** in [`wasm`], the only place that uses
 //!   `#[wasm_bindgen]`. It converts between JS values and Rust types and then
 //!   calls into the pure layer.
 
+pub mod compress;
 pub mod decode;
+pub mod encode;
 pub mod error;
 pub mod options;
 pub mod wasm;
@@ -18,7 +20,9 @@ pub mod wasm;
 #[cfg(test)]
 mod test_util;
 
+pub use compress::{Output, compress};
 pub use decode::{Decoded, InputFormat, MAX_PIXELS, decode, detect_format};
+pub use encode::encode;
 pub use error::Error;
 pub use options::{Options, OutputFormat};
 

@@ -16,6 +16,12 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # Only the codecs we need: smaller WASM, faster builds. No rayon (threads).
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+image-webp = "=0.2.5"       # lossy + lossless WebP encoder (pure Rust)
+jpeg-encoder = "=0.7.1"     # progressive JPEG with optimized Huffman tables
+# PNG optimizer. No CLI, no threads (rayon) and no zopfli (too slow for the
+# browser). `freestanding` builds its bundled C libdeflate without a libc, which
+# is what lets it compile to wasm32-unknown-unknown.
+oxipng = { version = "=10.2.1", default-features = false, features = ["freestanding"] }
 wasm-bindgen = "=0.2.131"
 
 [lints]

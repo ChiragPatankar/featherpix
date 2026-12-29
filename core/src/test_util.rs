@@ -14,6 +14,23 @@ pub fn gradient_rgba(width: u32, height: u32) -> DynamicImage {
     DynamicImage::ImageRgba8(img)
 }
 
+/// An opaque, photo-like image with texture, so lossy encoders have real work.
+pub fn photo_like(width: u32, height: u32) -> DynamicImage {
+    let mut state: u32 = 0x1234_5678;
+    let img = image::RgbImage::from_fn(width, height, |x, y| {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        let noise = (state % 9) as f32 - 4.0;
+        let (fx, fy) = (x as f32 / width as f32, y as f32 / height as f32);
+        let r = 120.0 + 90.0 * (fx * 6.0).sin() * (fy * 3.0).cos() + noise;
+        let g = 90.0 + 80.0 * fy + 30.0 * ((fx + fy) * 12.0).sin() + noise;
+        let b = 160.0 - 100.0 * fx + noise;
+        image::Rgb([r as u8, g as u8, b as u8])
+    });
+    DynamicImage::ImageRgb8(img)
+}
+
 /// Encodes with the `image` crate's own encoders (an independent reference).
 pub fn encode_with_image_crate(img: &DynamicImage, format: ImageFormat) -> Vec<u8> {
     let img = if format == ImageFormat::Jpeg {
