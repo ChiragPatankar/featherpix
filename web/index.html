@@ -5,20 +5,147 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Featherpix — private image compression powered by Rust. Your files never leave your device."
+      content="Compress and convert PNG, JPEG and WebP images privately in your browser. Powered by Rust and WebAssembly. Your files never leave your device."
     />
+    <meta name="theme-color" content="#f5f8fa" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Featherpix — Private Image Compressor</title>
   </head>
   <body>
-    <main class="shell">
-      <h1 class="brand">
-        <img src="/favicon.svg" alt="" width="40" height="40" />
-        Featherpix
-      </h1>
-      <p class="tagline">Private image compression powered by Rust.</p>
-      <p class="status" id="core-status" role="status" aria-live="polite">Loading engine…</p>
-    </main>
+    <!-- Reusable icons. Feather glyph and lock adapted from Feather Icons (MIT). -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="icon-feather" viewBox="0 0 24 24">
+        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+        <line x1="16" y1="8" x2="2" y2="22" />
+        <line x1="17.5" y1="15" x2="9" y2="15" />
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </symbol>
+    </svg>
+
+    <div class="page">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Featherpix home">
+          <svg class="icon brand-icon" aria-hidden="true"><use href="#icon-feather" /></svg>
+          <span>Featherpix</span>
+        </a>
+        <p class="privacy-badge">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock" /></svg>
+          Your files never leave your device
+        </p>
+      </header>
+
+      <main>
+        <section class="intro">
+          <h1>Lighter images, kept private.</h1>
+          <p>
+            Compress and convert PNG, JPEG and WebP right in your browser. A Rust engine compiled to
+            WebAssembly does the work on your own device: no uploads, no sign-up.
+          </p>
+        </section>
+
+        <section class="tool" aria-label="Image compressor">
+          <label class="dropzone" id="dropzone" for="file-input">
+            <input
+              type="file"
+              id="file-input"
+              class="visually-hidden"
+              accept="image/png,image/jpeg,image/webp"
+            />
+            <svg class="icon dropzone-icon" aria-hidden="true"><use href="#icon-feather" /></svg>
+            <span class="dropzone-title">Drop an image here</span>
+            <span class="dropzone-hint">or <span class="link-like">browse your files</span></span>
+            <span class="dropzone-formats">PNG · JPEG · WebP</span>
+          </label>
+
+          <form class="settings" id="settings" aria-label="Compression settings">
+            <fieldset class="format-picker">
+              <legend>Output format</legend>
+              <div class="segmented">
+                <label
+                  ><input type="radio" name="format" value="webp" checked /><span>WebP</span></label
+                >
+                <label><input type="radio" name="format" value="jpeg" /><span>JPEG</span></label>
+                <label><input type="radio" name="format" value="png" /><span>PNG</span></label>
+              </div>
+            </fieldset>
+
+            <div class="quality" id="quality-field">
+              <div class="quality-label">
+                <label for="quality">Quality</label>
+                <output id="quality-value" for="quality">75</output>
+              </div>
+              <input
+                type="range"
+                id="quality"
+                name="quality"
+                min="1"
+                max="100"
+                value="75"
+                aria-describedby="quality-hint"
+              />
+              <p class="field-hint" id="quality-hint">Lower quality means a smaller file.</p>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" id="suffix" name="suffix" checked />
+              <span>Add “.featherpix” to downloaded file names</span>
+            </label>
+          </form>
+
+          <p class="message" id="message" role="alert" hidden></p>
+
+          <section class="result" id="result" aria-labelledby="result-name" hidden>
+            <div class="result-head">
+              <p class="result-name" id="result-name"></p>
+              <span class="savings" id="result-savings"></span>
+            </div>
+            <dl class="stats">
+              <div>
+                <dt>Original</dt>
+                <dd id="stat-original">—</dd>
+              </div>
+              <div>
+                <dt>Compressed</dt>
+                <dd id="stat-output">—</dd>
+              </div>
+              <div>
+                <dt>Dimensions</dt>
+                <dd id="stat-dimensions">—</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd id="stat-time">—</dd>
+              </div>
+            </dl>
+            <p class="result-note" id="result-note" role="status" hidden></p>
+            <div class="result-actions">
+              <a class="button button-primary" id="download" aria-disabled="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                <span id="download-label">Download</span>
+              </a>
+              <button type="button" class="button button-ghost" id="another">
+                Choose another image
+              </button>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          Featherpix · Built with Rust &amp; WebAssembly · Open source (MIT) ·
+          <a href="https://github.com/OWNER/featherpix">Source on GitHub</a>
+        </p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
