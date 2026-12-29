@@ -1,5 +1,5 @@
 import { VitePWA } from "vite-plugin-pwa";
-import { featherpixSeo } from "./build/seo";
+import { featherpixSeo } from "./build/seo.ts";
 import { defineConfig } from "vitest/config";
 
 // Vite serves and bundles the frontend; Vitest reads the `test` block below.

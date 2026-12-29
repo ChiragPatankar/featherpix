@@ -13,8 +13,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { type AnalyticsConfig, SITE } from "../site.config";
-import { ALL_PAGES, HOME, LANDING_PAGES, type PageDefinition } from "./pages";
+import { type AnalyticsConfig, SITE } from "../site.config.ts";
+import { ALL_PAGES, HOME, LANDING_PAGES, type PageDefinition } from "./pages.ts";
 
 const GENERATED_NOTE =
   "<!-- Generated from index.html by build/seo.ts. Edit index.html instead. -->";

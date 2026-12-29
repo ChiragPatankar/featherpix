@@ -1,4 +1,4 @@
-import type { OutputFormat } from "../src/workers/protocol";
+import type { OutputFormat } from "../src/workers/protocol.ts";
 
 export interface FaqItem {
   readonly question: string;
