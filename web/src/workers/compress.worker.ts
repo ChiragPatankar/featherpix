@@ -48,10 +48,18 @@ function loadEngine(): Promise<unknown> {
   return engine;
 }
 
-// There is only one request type today. If more are added to WorkerRequest,
-// this becomes a `switch (event.data.type)` and TypeScript will check every case.
 scope.onmessage = (event) => {
-  void handleCompress(event.data);
+  const request = event.data;
+  // A switch over the discriminant: TypeScript narrows `request` in each case.
+  switch (request.type) {
+    case "warmup":
+      // Errors are reported to the first real job, which retries the load.
+      loadEngine().catch(() => undefined);
+      break;
+    case "compress":
+      void handleCompress(request);
+      break;
+  }
 };
 
 /** Compresses one image and posts back either a result or an error. */

@@ -109,6 +109,13 @@ describe("Compressor", () => {
     expect(workers).toHaveLength(2);
   });
 
+  it("warm-up starts the worker and asks it to load the engine", () => {
+    const { compressor, workers } = setup();
+    compressor.warmUp();
+    expect(workers).toHaveLength(1);
+    expect(workers[0]?.requests[0]?.message).toEqual({ type: "warmup" });
+  });
+
   it("rejects all pending jobs if the worker crashes", async () => {
     const { compressor, workers } = setup();
     const a = compressor.compress(new ArrayBuffer(1), OPTS);

@@ -408,6 +408,23 @@ ui.settings.addEventListener("submit", (event) => {
   event.preventDefault();
 });
 
+// Warm up the engine as soon as the user shows intent to add images, so the
+// first result isn't delayed by downloading and compiling the WASM. Visitors
+// who never interact don't pay for it.
+const warmUp = () => {
+  pool.warmUp();
+  for (const [target, type] of intentEvents) target.removeEventListener(type, warmUp);
+};
+const intentEvents: [EventTarget, string][] = [
+  [ui.dropzone, "pointerenter"],
+  [ui.dropzone, "touchstart"],
+  [ui.fileInput, "focus"],
+  [window, "dragenter"],
+];
+for (const [target, type] of intentEvents) {
+  target.addEventListener(type, warmUp, { passive: true });
+}
+
 ui.downloadAll.addEventListener("click", () => void downloadAll());
 ui.clearAll.addEventListener("click", () => {
   for (const item of [...items]) removeItem(item);

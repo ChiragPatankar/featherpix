@@ -4,6 +4,7 @@ import type { CompressOptions } from "./protocol";
 /** What the pool needs from a compressor (lets tests use a fake). */
 export interface CompressorLike {
   compress(input: ArrayBuffer, options: CompressOptions): Promise<CompressResult>;
+  warmUp(): void;
   dispose(): void;
 }
 
@@ -104,6 +105,14 @@ export class CompressorPool {
       );
       this.#pump();
     });
+  }
+
+  /**
+   * Warms up the first worker only. Single-file use needs just one, and other
+   * workers start (and compile from the browser's cache) when a batch needs them.
+   */
+  warmUp(): void {
+    this.#slots[0]?.compressor.warmUp();
   }
 
   /** Stops all workers. Pending jobs reject. */

@@ -33,7 +33,12 @@ export interface CompressRequest {
   readonly options: CompressOptions;
 }
 
-export type WorkerRequest = CompressRequest;
+/** Main thread → worker: load the WASM engine now, ahead of the first job. */
+export interface WarmupRequest {
+  readonly type: "warmup";
+}
+
+export type WorkerRequest = CompressRequest | WarmupRequest;
 
 /** Worker → main thread, on success. */
 export interface CompressSuccess {

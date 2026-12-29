@@ -11,6 +11,10 @@ class FakeCompressor implements CompressorLike {
   compress(): Promise<CompressResult> {
     return new Promise((resolve, reject) => this.running.push({ resolve, reject }));
   }
+  warmed = 0;
+  warmUp(): void {
+    this.warmed++;
+  }
   dispose(): void {}
 }
 
@@ -118,6 +122,12 @@ describe("CompressorPool", () => {
     });
     await flush();
     expect(started).toEqual(["a"]); // "b" is still waiting for the only worker
+  });
+
+  it("warms up only the first worker", () => {
+    const { pool, fakes } = setup(3);
+    pool.warmUp();
+    expect(fakes.map((f) => f.warmed)).toEqual([1, 0, 0]);
   });
 
   it("reports read errors for that job only", async () => {

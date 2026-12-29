@@ -72,6 +72,14 @@ export class Compressor {
     });
   }
 
+  /**
+   * Starts the worker and loads the WASM engine without compressing anything,
+   * so the first real job doesn't wait for the download and compilation.
+   */
+  warmUp(): void {
+    this.#getWorker().postMessage({ type: "warmup" }, []);
+  }
+
   /** Stops the worker and rejects any jobs still in flight. */
   dispose(): void {
     this.#reset(new Error("The compressor was stopped."));
