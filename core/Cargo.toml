@@ -29,3 +29,9 @@ wasm-bindgen = "=0.2.131"
 
 [lints]
 workspace = true
+
+# wasm-pack runs Binaryen's wasm-opt after wasm-bindgen. We measured -O, -Oz,
+# -O3 and opt-level "z" (docs/decisions/0003-wasm-size.md): -O with
+# opt-level "s" gives the same compressed size as -Oz without slowing decoding.
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O"]
