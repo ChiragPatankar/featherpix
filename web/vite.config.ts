@@ -49,6 +49,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{html,js,css,svg,png,wasm,webmanifest}"],
+        // Only social-media crawlers fetch the preview image; don't make
+        // every visitor download it for offline use.
+        globIgnores: ["og-image.png"],
         // Landing pages are emitted as e.g. png-to-webp.html but served at
         // /png-to-webp. Workbox's precache route has `cleanURLs` on by
         // default, so /png-to-webp is answered from png-to-webp.html offline.

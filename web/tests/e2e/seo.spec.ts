@@ -63,6 +63,15 @@ test("sitemap.xml lists every page and robots.txt points to it", async ({ reques
   expect(robots).toMatch(/^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
 });
 
+test("serves the 1200×630 social preview image", async ({ page }) => {
+  await page.goto("/og-image.png");
+  const size = await page.evaluate(() => {
+    const img = document.querySelector("img");
+    return img ? [img.naturalWidth, img.naturalHeight] : null;
+  });
+  expect(size).toEqual([1200, 630]);
+});
+
 test("structured data is valid JSON", async ({ page }) => {
   await page.goto("/png-to-jpg");
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
