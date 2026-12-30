@@ -11,6 +11,7 @@ Your files never leave your device.
 
 [**Try it live →**](https://featherpix.officialchiragp1605.workers.dev) &nbsp;·&nbsp; [Benchmarks](docs/BENCHMARKS.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md)
 
+[![Live usage stats](https://img.shields.io/badge/usage-live%20stats-2f6f8f)](https://cloud.umami.is/share/YOUR-SHARE-ID/featherpix)
 <!-- TODO: replace with a real recording (e.g. a 15 s screen capture as GIF/WebP, ~1 MB) -->
 <img src="docs/screenshots/featherpix-demo.gif" width="720" alt="Featherpix demo: four photos compressed from 2.5 MB to 236 KB, then compared with a before/after slider" />
 
