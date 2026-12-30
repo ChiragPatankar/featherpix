@@ -12,10 +12,7 @@ Your files never leave your device.
 [**Try it live →**](https://featherpix.officialchiragp1605.workers.dev) &nbsp;·&nbsp; [Benchmarks](docs/BENCHMARKS.md) &nbsp;·&nbsp; [Architecture](docs/ARCHITECTURE.md)
 
 <!-- TODO: replace with a real recording (e.g. a 15 s screen capture as GIF/WebP, ~1 MB) -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/app-dark.png" />
-  <img src="docs/screenshots/app-light.png" width="720" alt="Featherpix with a batch of compressed images, savings and a removed-GPS note" />
-</picture>
+<img src="docs/screenshots/featherpix-demo.webp" width="720" alt="Featherpix demo: four photos compressed from 2.5 MB to 236 KB, then compared with a before/after slider" />
 
 </div>
 
