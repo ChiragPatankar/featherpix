@@ -139,9 +139,11 @@ privacy-friendly analytics) is walked through in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). All site-wide settings live in
 [`web/site.config.ts`](web/site.config.ts).
 
-**Privacy promise:** no cookies, no tracking by default, and a strict Content
-Security Policy that only allows requests back to the site itself (plus the
-analytics host, if you enable one).
+**Privacy promise:** images never leave your device, and a strict Content
+Security Policy only allows requests back to the site itself plus the analytics
+host. The public site counts visits with cookieless [Umami](https://umami.is)
+(no personal data, nothing about your images); the code ships with analytics
+off (`analytics: null`) for anyone self-hosting.
 
 ## Contributing
 

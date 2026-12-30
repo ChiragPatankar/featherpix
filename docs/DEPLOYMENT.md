@@ -76,8 +76,16 @@ cookies or personal data, choose one:
   ```
 - **Umami** (Umami Cloud free tier, or self-hosted): create a website, then
   ```ts
-  analytics: { provider: "umami", websiteId: "…", scriptSrc: "https://cloud.umami.is/script.js" },
+  analytics: {
+    provider: "umami",
+    websiteId: "…",
+    scriptSrc: "https://cloud.umami.is/script.js",
+    // Umami Cloud's script sends events to a different host; it must be in the CSP.
+    hostUrl: "https://gateway.umami.is",
+  },
   ```
+  Tracking only runs on the hostname in `url` (via `data-domains`), so local
+  development and CI never pollute your stats.
 
 Push. The build injects the script and adds its origin to the CSP
 automatically. Custom events: `image_compressed` (props: `format`, `resized`),

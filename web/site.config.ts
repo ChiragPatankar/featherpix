@@ -20,6 +20,11 @@ export type AnalyticsConfig =
       readonly websiteId: string;
       /** Script URL of your Umami instance, e.g. "https://cloud.umami.is/script.js". */
       readonly scriptSrc: string;
+      /**
+       * Where the script sends events, if not the script's own origin.
+       * Umami Cloud uses "https://gateway.umami.is". Added to the CSP.
+       */
+      readonly hostUrl?: string;
     };
 
 export interface SiteConfig {
@@ -43,8 +48,12 @@ export const SITE: SiteConfig = {
   // Change to your custom domain if you add one (docs/DEPLOYMENT.md, step 5).
   url: "https://featherpix.officialchiragp1605.workers.dev",
   repoUrl: "https://github.com/ChiragPatankar/featherpix",
-  // To enable analytics, e.g.:
-  // analytics: { provider: "plausible", domain: "featherpix.app" },
-  analytics: null,
+  // Cookieless Umami Cloud. Only counts visits on `url`'s hostname (not localhost/CI).
+  analytics: {
+    provider: "umami",
+    websiteId: "797f0e24-6d2f-42d0-9e61-8d10e6fd07d2",
+    scriptSrc: "https://cloud.umami.is/script.js",
+    hostUrl: "https://gateway.umami.is",
+  },
   googleSiteVerification: "pvntRlgDT-gtfFgr9zgYMnOi5fzrirWzV1wrekVAaAM",
 };

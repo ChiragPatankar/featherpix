@@ -94,6 +94,13 @@ function headHtml(page: PageDefinition): string {
     .join("\n    ");
 }
 
+/** Footer disclosure, shown only when analytics is enabled. */
+export function analyticsNoteHtml(a: AnalyticsConfig | null = SITE.analytics): string {
+  if (!a) return "";
+  const name = a.provider === "plausible" ? "Plausible" : "Umami";
+  return `<p class="analytics-note">We count visits with ${name}: no cookies, no personal data, and never anything about your images.</p>`;
+}
+
 /** Google Search Console verification tag, only when configured. */
 export function verificationHtml(token: string | null = SITE.googleSiteVerification): string {
   return token ? `<meta name="google-site-verification" content="${escapeHtml(token)}" />` : "";
@@ -106,7 +113,10 @@ export function analyticsHtml(a: AnalyticsConfig | null = SITE.analytics): strin
     const src = a.scriptSrc ?? "https://plausible.io/js/script.js";
     return `<script defer data-domain="${escapeHtml(a.domain)}" src="${escapeHtml(src)}"></script>`;
   }
-  return `<script defer data-website-id="${escapeHtml(a.websiteId)}" src="${escapeHtml(a.scriptSrc)}"></script>`;
+  // data-domains: only track on the real site, never on localhost or in CI.
+  const domains = new URL(SITE.url).hostname;
+  const host = a.hostUrl ? ` data-host-url="${escapeHtml(a.hostUrl)}"` : "";
+  return `<script defer data-website-id="${escapeHtml(a.websiteId)}" data-domains="${escapeHtml(domains)}"${host} src="${escapeHtml(a.scriptSrc)}"></script>`;
 }
 
 function introHtml(page: PageDefinition): string {
@@ -158,6 +168,7 @@ export function renderPage(template: string, page: PageDefinition): string {
   html = fill(html, "content", contentHtml(page));
   html = fill(html, "tools", toolsNavHtml(page));
   html = html.replaceAll("__REPO_URL__", escapeHtml(SITE.repoUrl));
+  html = html.replace("<!-- seo:analytics-note -->", () => analyticsNoteHtml());
   const preset = page.presetFormat ? ` data-preset-format="${page.presetFormat}"` : "";
   return html.replace("<body>", `<body${preset}>`);
 }

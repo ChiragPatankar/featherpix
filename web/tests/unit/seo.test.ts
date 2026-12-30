@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsHtml, renderPage, verificationHtml } from "../../build/seo";
+import { analyticsHtml, analyticsNoteHtml, renderPage, verificationHtml } from "../../build/seo";
 import { HOME, LANDING_PAGES } from "../../build/pages";
 
 const TEMPLATE = `<!doctype html><html><head><!-- seo:head --><title>x</title><!-- /seo:head --></head>
@@ -14,10 +14,26 @@ describe("analyticsHtml", () => {
       '<script defer data-domain="featherpix.app" src="https://plausible.io/js/script.js"></script>',
     );
   });
-  it("renders the Umami script and escapes attribute values", () => {
+  it("renders the Umami script, limited to the site's domain, escaping values", () => {
+    const html = analyticsHtml({
+      provider: "umami",
+      websiteId: 'a"b',
+      scriptSrc: "https://u.example/s.js",
+      hostUrl: "https://g.example",
+    });
+    expect(html).toContain('data-website-id="a&#34;b"');
+    expect(html).toMatch(/data-domains="[a-z0-9.-]+"/);
+    expect(html).toContain('data-host-url="https://g.example"');
+    expect(html).toContain('src="https://u.example/s.js"');
+  });
+});
+
+describe("analyticsNoteHtml", () => {
+  it("discloses analytics only when it is enabled", () => {
+    expect(analyticsNoteHtml(null)).toBe("");
     expect(
-      analyticsHtml({ provider: "umami", websiteId: 'a"b', scriptSrc: "https://u.example/s.js" }),
-    ).toBe('<script defer data-website-id="a&#34;b" src="https://u.example/s.js"></script>');
+      analyticsNoteHtml({ provider: "umami", websiteId: "x", scriptSrc: "https://u/s.js" }),
+    ).toContain("no cookies");
   });
 });
 

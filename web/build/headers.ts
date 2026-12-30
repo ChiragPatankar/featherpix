@@ -6,13 +6,17 @@
 import type { Plugin } from "vite";
 import { type AnalyticsConfig, SITE } from "../site.config.ts";
 
-function analyticsOrigin(analytics: AnalyticsConfig | null): string | null {
+/** Origins the analytics script loads from and sends events to. */
+function analyticsOrigins(
+  analytics: AnalyticsConfig | null,
+): { script: string; connect: string } | null {
   if (!analytics) return null;
-  const src =
-    analytics.provider === "plausible"
-      ? (analytics.scriptSrc ?? "https://plausible.io/js/script.js")
-      : analytics.scriptSrc;
-  return new URL(src).origin;
+  if (analytics.provider === "plausible") {
+    const origin = new URL(analytics.scriptSrc ?? "https://plausible.io/js/script.js").origin;
+    return { script: origin, connect: origin };
+  }
+  const script = new URL(analytics.scriptSrc).origin;
+  return { script, connect: analytics.hostUrl ? new URL(analytics.hostUrl).origin : script };
 }
 
 /**
@@ -24,13 +28,14 @@ function analyticsOrigin(analytics: AnalyticsConfig | null): string | null {
  * - `blob:` images are the compressed results shown as thumbnails/previews.
  */
 export function contentSecurityPolicy(analytics: AnalyticsConfig | null = SITE.analytics): string {
-  const extra = analyticsOrigin(analytics);
-  const withExtra = (sources: string) => (extra ? `${sources} ${extra}` : sources);
+  const extra = analyticsOrigins(analytics);
+  const script = extra ? ` ${extra.script}` : "";
+  const connect = extra ? ` ${extra.connect}` : "";
   return [
     "default-src 'self'",
-    withExtra("script-src 'self' 'wasm-unsafe-eval'"),
+    `script-src 'self' 'wasm-unsafe-eval'${script}`,
     "worker-src 'self'",
-    withExtra("connect-src 'self'"),
+    `connect-src 'self'${connect}`,
     "img-src 'self' blob: data:",
     "style-src 'self'",
     "font-src 'self'",

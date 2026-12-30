@@ -17,6 +17,19 @@ describe("contentSecurityPolicy", () => {
   });
 });
 
+describe("contentSecurityPolicy with Umami Cloud", () => {
+  it("allows the script host and the separate event gateway", () => {
+    const csp = contentSecurityPolicy({
+      provider: "umami",
+      websiteId: "x",
+      scriptSrc: "https://cloud.umami.is/script.js",
+      hostUrl: "https://gateway.umami.is",
+    });
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' https://cloud.umami.is;");
+    expect(csp).toContain("connect-src 'self' https://gateway.umami.is;");
+  });
+});
+
 describe("headersFile", () => {
   it("caches hashed assets forever and the service worker never", () => {
     const file = headersFile();

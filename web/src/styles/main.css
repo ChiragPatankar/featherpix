@@ -938,6 +938,10 @@ a {
 
 /* ---------- Footer ---------- */
 
+.analytics-note {
+  font-size: 0.8rem;
+}
+
 .site-footer {
   margin-top: 2.5rem;
   font-size: 0.85rem;
